@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Direito Constitucional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-color: #22c55e !important; /* green-500 */
+        }
+        .incorrect {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-color: #ef4444 !important; /* red-500 */
+        }
+        /* Scrollbar styles */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="bg-white w-full max-w-4xl rounded-xl shadow-lg p-6 md:p-10 transition-all duration-500">
+        <!-- Header -->
+        <div class="mb-6 border-b pb-4">
+            <h1 class="text-3xl font-bold text-slate-700 text-center">Quiz de Direito Constitucional</h1>
+            <p class="text-slate-500 text-center mt-2">Teste seus conhecimentos com 100 perguntas no padrão VUNESP.</p>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area" class="">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-sky-700">Pergunta <span id="question-number">1</span> de 100</h2>
+                <div id="progress-bar-container" class="w-1/2 bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-sky-600 h-2.5 rounded-full" style="width: 1%"></div>
+                </div>
+            </div>
+            <p id="question-text" class="text-lg mb-6 leading-relaxed">Carregando pergunta...</p>
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- As opções serão inseridas aqui pelo JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Feedback Area -->
+        <div id="feedback-area" class="hidden mt-6 p-6 border rounded-lg bg-slate-50">
+             <h3 id="feedback-title" class="text-2xl font-bold mb-3"></h3>
+             <p id="feedback-justification" class="text-slate-700 mb-4"></p>
+             <div class="bg-white border border-slate-200 rounded-lg p-4">
+                 <p class="font-semibold text-slate-600"><strong>Fundamento Legal:</strong> <span id="feedback-legal-ref"></span></p>
+                 <p class="font-semibold text-slate-600"><strong>Página no PDF:</strong> <span id="feedback-page-ref"></span></p>
+                 <blockquote id="feedback-article" class="mt-3 text-sm text-slate-600 italic border-l-4 border-slate-300 pl-4"></blockquote>
+             </div>
+        </div>
+
+        <!-- Navigation -->
+        <div id="navigation-area" class="flex justify-between items-center mt-8 pt-6 border-t">
+             <button id="prev-btn" class="bg-slate-300 hover:bg-slate-400 text-slate-800 font-bold py-2 px-6 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed">Anterior</button>
+             <button id="next-btn" class="bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-6 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed">Próxima</button>
+        </div>
+    </div>
+
+<script>
+    const quizData = [
+    {
+        n: 1,
+        question: "Marta, cidadã suíça, estava em trânsito pelo Brasil a caminho da Argentina. Durante sua conexão no aeroporto de São Paulo, foi detida sob a alegação de que os direitos e garantias fundamentais previstos na Constituição Federal não se aplicam a estrangeiros não residentes. Com base no texto constitucional e na sua interpretação consolidada, a detenção de Marta sob este fundamento é:",
+        options: [
+            { text: "Correta, pois o Art. 5∘, caput, da Constituição Federal garante direitos apenas aos brasileiros e aos estrangeiros residentes no País.", correct: false },
+            { text: "Incorreta, pois os direitos e garantias fundamentais se aplicam a qualquer pessoa em território nacional, exceto o direito de propriedade.", correct: false },
+            { text: "Incorreta, pois, embora a literalidade do Art. 5∘ mencione apenas \"residentes\", o entendimento pacificado é de que tais garantias se estendem aos estrangeiros em trânsito, especialmente para proteger a liberdade e o devido processo legal.", correct: true },
+            { text: "Correta, pois apenas direitos como a vida são garantidos a estrangeiros em trânsito, mas não a liberdade ou a segurança.", correct: false },
+            { text: "Incorreta, pois a Constituição garante explicitamente todos os direitos, sem exceção, a qualquer estrangeiro, seja residente ou em trânsito.", correct: false },
+            { text: "Correta, pois a aplicação de direitos a estrangeiros em trânsito depende de tratado internacional de reciprocidade, que não existe com a Suíça.", correct: false }
+        ],
+        justification: "Embora a literalidade do caput do Art. 5º mencione \"estrangeiros residentes\", o material de estudo esclarece que o entendimento pacificado do Supremo Tribunal Federal (STF) estende essas garantias aos estrangeiros em trânsito pelo território nacional, a fim de assegurar a preservação da liberdade e a observância do devido processo legal. A detenção sob o fundamento de que os direitos não se aplicam a ela seria, portanto, incorreta.",
+        legalRef: "Art. 5º, caput, da Constituição Federal",
+        pageRef: "2",
+        article: '"Todos são iguais perante a lei, sem distinção de qualquer natureza, garantindo-se aos brasileiros e aos estrangeiros residentes no País a inviolabilidade do direito à vida, à liberdade, à igualdade, à segurança e à propriedade, nos termos seguintes:"'
+    },
+    {
+        n: 2,
+        question: "Um projeto de lei municipal em uma cidade brasileira propõe que, para o exercício de certas funções públicas, as obrigações dos homens serão superiores às das mulheres, com base em critérios de força física. A proposta legislativa, ao confrontar-se com o Art. 5∘ da Constituição Federal, é:",
+        options: [
+            { text: "Constitucional, pois a lei pode definir obrigações conforme o gênero, desde que razoável.", correct: false },
+            { text: "Inconstitucional, pois homens e mulheres são iguais em direitos e obrigações, nos termos da Constituição, não podendo a lei ordinária criar tal distinção.", correct: true },
+            { text: "Constitucional, pois a igualdade prevista na Constituição é apenas em direitos, não se estendendo às obrigações.", correct: false },
+            { text: "Inconstitucional, pois apenas a lei complementar federal pode estabelecer distinções de obrigações entre homens e mulheres.", correct: false },
+            { text: "Constitucional, pois a igualdade entre homens e mulheres é um princípio que pode ser relativizado pela legislação municipal para atender a interesses locais.", correct: false },
+            { text: "Inconstitucional, pois homens e mulheres são iguais em direitos, mas as obrigações são definidas conforme a lei, e não a Constituição.", correct: false }
+        ],
+        justification: "O inciso I do Art. 5º é categórico ao estabelecer a igualdade entre homens e mulheres tanto em direitos quanto em obrigações, \"nos termos desta Constituição\". Isso significa que uma lei ordinária municipal não pode criar distinções de obrigações com base no gênero, violando diretamente o princípio da isonomia.",
+        legalRef: "Art. 5º, I, da Constituição Federal",
+        pageRef: "3",
+        article: '"homens e mulheres são iguais em direitos e obrigações, nos termos desta Constituição;"'
+    },
+    {
+        n: 3,
+        question: "O prefeito de uma pequena cidade, por meio de um decreto, determinou que todos os cidadãos deveriam pintar as fachadas de suas casas de verde e amarelo até o dia 7 de setembro, sob pena de multa. João, um morador local, recusa-se a cumprir a ordem. A exigência do prefeito é:",
+        options: [
+            { text: "Legal, pois o prefeito tem autoridade para zelar pela estética da cidade por meio de decretos.", correct: false },
+            { text: "Ilegal, pois ninguém será obrigado a fazer ou deixar de fazer alguma coisa senão em virtude de lei em sentido estrito, e não por decreto.", correct: true },
+            { text: "Legal, pois o princípio da legalidade permite que atos administrativos criem obrigações para os particulares.", correct: false },
+            { text: "Ilegal, pois a obrigação só poderia ser criada por lei complementar.", correct: false },
+            { text: "Legal, desde que o decreto tenha sido devidamente publicado no diário oficial do município.", correct: false },
+            { text: "Ilegal, pois viola o direito de propriedade de João, embora esteja de acordo com o princípio da legalidade.", correct: false }
+        ],
+        justification: "O princípio da legalidade, expresso no inciso II, determina que apenas a \"lei\" em sentido formal (ato normativo aprovado pelo Poder Legislativo) pode criar obrigações para os particulares. Um decreto do Poder Executivo não tem essa força, tornando a exigência do prefeito ilegal.",
+        legalRef: "Art. 5º, II, da Constituição Federal",
+        pageRef: "3, 4",
+        article: '"ninguém será obrigado a fazer ou deixar de fazer alguma coisa senão em virtude de lei;"'
+    },
+    {
+        n: 4,
+        question: "Um jornalista, utilizando um pseudônimo em uma rede social, publica uma série de acusações graves contra um político. O político, sentindo-se ofendido, busca a responsabilização do autor. A conduta do jornalista, de acordo com a Constituição Federal, é:",
+        options: [
+            { text: "Lícita, pois a manifestação do pensamento é livre.", correct: false },
+            { text: "Ilícita, pois embora a manifestação do pensamento seja livre, a Constituição veda expressamente o anonimato.", correct: true },
+            { text: "Lícita, pois o uso de pseudônimo não se confunde com anonimato e é permitido para proteger a fonte.", correct: false },
+            { text: "Ilícita, pois a manifestação do pensamento sobre políticos é sempre restrita e depende de autorização prévia.", correct: false },
+            { text: "Lícita, desde que as informações publicadas sejam verdadeiras, caso em que o anonimato é tolerado.", correct: false },
+            { text: "Ilícita, pois apenas jornalistas com registro profissional podem manifestar o pensamento sobre figuras públicas.", correct: false }
+        ],
+        justification: "A Constituição assegura a liberdade de manifestação do pensamento, mas proíbe expressamente o anonimato. O uso de um pseudônimo para ocultar a verdadeira identidade do autor configura uma violação a essa vedação, pois o objetivo da norma é permitir a responsabilização por eventuais abusos na liberdade de expressão.",
+        legalRef: "Art. 5º, IV, da Constituição Federal",
+        pageRef: "4, 5",
+        article: '"é livre a manifestação do pensamento, sendo vedado o anonimato;"'
+    },
+    {
+        n: 5,
+        question: "Uma revista de grande circulação publicou uma matéria de uma página inteira com informações falsas sobre a vida pessoal da atriz famosa Helena. Sentindo-se lesada, Helena exige o direito de resposta. De acordo com a Constituição Federal, o direito de resposta de Helena deve ser:",
+        options: [
+            { text: "Assegurado, em espaço proporcional ao agravo, mas isso exclui a possibilidade de pedir indenização por danos morais.", correct: false },
+            { text: "Assegurado, em espaço proporcional ao agravo, além de eventual indenização por dano material, moral ou à imagem.", correct: true },
+            { text: "Negado, pois a liberdade de imprensa prevalece sobre o direito de resposta quando se trata de figuras públicas.", correct: false },
+            { text: "Assegurado, mas limitado a uma pequena nota de rodapé, independentemente do tamanho da matéria original.", correct: false },
+            { text: "Assegurado, mediante pagamento de uma taxa judicial, e limitado apenas à indenização por dano moral.", correct: false },
+            { text: "Assegurado, em espaço idêntico ao da ofensa, mas condicionado à prova de que a revista agiu com dolo.", correct: false }
+        ],
+        justification: "O direito de resposta deve ser proporcional à ofensa (no caso, uma página inteira) e é cumulativo com a indenização. A Constituição usa o termo \"além\", indicando que uma reparação não exclui a outra.",
+        legalRef: "Art. 5º, V, da Constituição Federal",
+        pageRef: "6",
+        article: '"é assegurado o direito de resposta, proporcional ao agravo, além da indenização por dano material, moral ou à imagem;"'
+    },
+    {
+        n: 6,
+        question: "Um grupo de cidadãos decide organizar uma manifestação pacífica em uma praça pública para protestar contra o aumento de impostos. Eles comunicam a prefeitura com 48 horas de antecedência. No entanto, a autoridade municipal nega o pedido, alegando que toda reunião em local público depende de autorização prévia do poder público. A decisão da autoridade municipal está:",
+        options: [
+            { text: "Correta, pois a ordem pública exige que toda manifestação seja previamente autorizada.", correct: false },
+            { text: "Incorreta, pois o direito de reunião independe de autorização, exigindo-se apenas prévio aviso à autoridade competente.", correct: true },
+            { text: "Correta, pois embora independa de autorização, o aviso prévio deve ser feito com pelo menos 5 dias de antecedência.", correct: false },
+            { text: "Incorreta, pois o direito de reunião é absoluto e não exige nem mesmo aviso prévio.", correct: false },
+            { text: "Correta, pois o direito de reunião só pode ser exercido para fins políticos, e não para protestar contra impostos.", correct: false },
+            { text: "Incorreta, pois o direito de reunião independe de autorização, desde que os manifestantes não portem armas e não frustrem outra reunião anteriormente convocada para o mesmo local.", correct: false }
+        ],
+        justification: "O direito de reunião é um direito fundamental que não depende de autorização do poder público. A única exigência constitucional é o \"prévio aviso\", que foi cumprido pelo grupo. A negativa baseada na necessidade de autorização é, portanto, inconstitucional.",
+        legalRef: "Art. 5º, XVI, da Constituição Federal",
+        pageRef: "18",
+        article: '"todos podem reunir-se pacificamente, sem armas, em locais abertos ao público, independentemente de autorização, desde que não frustrem outra reunião anteriormente convocada para o mesmo local, sendo apenas exigido prévio aviso à autoridade competente;"'
+    },
+    {
+        n: 7,
+        question: "Uma associação de moradores, legalmente constituída, teve suas atividades suspensas por uma decisão administrativa do Prefeito, que alegou que a associação estava realizando críticas excessivas à sua gestão. A suspensão das atividades da associação, nesse caso, é:",
+        options: [
+            { text: "Legal, pois o Prefeito tem poder de polícia para suspender atividades que considere nocivas à administração.", correct: false },
+            { text: "Ilegal, pois as associações só podem ter suas atividades suspensas por decisão judicial, não sendo suficiente um ato administrativo.", correct: true },
+            { text: "Legal, pois a suspensão foi um ato administrativo, e a dissolução é que exigiria decisão judicial.", correct: false },
+            { text: "Ilegal, pois a suspensão de atividades de uma associação exige decisão judicial com trânsito em julgado.", correct: false },
+            { text: "Legal, desde que seja garantido o direito de defesa da associação no processo administrativo.", correct: false },
+            { text: "Ilegal, pois associações gozam de imunidade absoluta e não podem ter suas atividades suspensas em nenhuma hipótese.", correct: false }
+        ],
+        justification: "A Constituição é clara ao determinar que tanto a suspensão de atividades quanto a dissolução compulsória de uma associação só podem ocorrer por decisão judicial. Um ato administrativo do Prefeito não tem competência para tal medida.",
+        legalRef: "Art. 5º, XIX, da Constituição Federal",
+        pageRef: "21",
+        article: '"as associações só poderão ser compulsoriamente dissolvidas ou ter suas atividades suspensas por decisão judicial, exigindo-se, no primeiro caso, o trânsito em julgado;"'
+    },
+    {
+        n: 8,
+        question: "A \"Associação dos Defensores da Ordem\", cujos membros se organizam com uniformes, hierarquia e treinamento similar ao militar, com o objetivo declarado de \"proteger a comunidade com seus próprios meios\", busca obter registro legal. O pedido de registro, com base na Constituição Federal, deve ser:",
+        options: [
+            { text: "Deferido, pois é plena a liberdade de associação para fins lícitos.", correct: false },
+            { text: "Indeferido, pois a Constituição veda a criação de associações de caráter paramilitar.", correct: true },
+            { text: "Deferido, desde que seus membros não possuam antecedentes criminais.", correct: false },
+            { text: "Indeferido, pois a criação de qualquer associação depende de autorização do Estado.", correct: false },
+            { text: "Deferido, pois o objetivo de proteger a comunidade é um fim lícito.", correct: false },
+            { text: "Indeferido, a menos que a associação se vincule formalmente às forças policiais do Estado.", correct: false }
+        ],
+        justification: "Embora a liberdade de associação seja plena para fins lícitos, a própria Constituição estabelece uma vedação expressa à criação de associações de caráter paramilitar, que são aquelas com estrutura, treinamento ou objetivos semelhantes aos militares, como no caso descrito.",
+        legalRef: "Art. 5º, XVII, da Constituição Federal",
+        pageRef: "19, 20",
+        article: '"é plena a liberdade de associação para fins lícitos, vedada a de caráter paramilitar;"'
+    },
+    {
+        n: 9,
+        question: "Uma associação de bairro, devidamente registrada, deseja ingressar com uma ação judicial em nome de todos os seus filiados para questionar a cobrança de uma taxa municipal considerada ilegal. Para que a associação tenha legitimidade para representar seus filiados em juízo, a Constituição Federal exige que:",
+        options: [
+            { text: "A associação esteja em funcionamento há pelo menos um ano.", correct: false },
+            { text: "Haja autorização genérica prevista no estatuto da associação.", correct: false },
+            { text: "Os filiados autorizem expressamente tal representação.", correct: true },
+            { text: "A associação obtenha uma autorização judicial prévia para a representação.", correct: false },
+            { text: "A ação seja um mandado de segurança coletivo, única hipótese de representação.", correct: false },
+            { text: "A associação não precise de autorização, pois a representação é automática.", correct: false }
+        ],
+        justification: "Para que uma associação atue como representante processual de seus filiados, a Constituição exige autorização expressa destes. Uma autorização genérica no estatuto não é suficiente para a representação em uma ação judicial específica.",
+        legalRef: "Art. 5º, XXI, da Constituição Federal",
+        pageRef: "22",
+        article: '"as entidades associativas, quando expressamente autorizadas, têm legitimidade para representar seus filiados judicial ou extrajudicialmente;"'
+    },
+    {
+        n: 10,
+        question: "Uma associação civil foi criada para fins lícitos e opera há cinco anos. O Ministério Público ajuizou uma ação pedindo sua dissolução compulsória, alegando desvio de finalidade. O juiz de primeira instância proferiu uma sentença determinando a dissolução. A partir dessa decisão, a associação:",
+        options: [
+            { text: "Deve ser imediatamente dissolvida, pois a decisão judicial tem efeito imediato.", correct: false },
+            { text: "Pode ter suas atividades suspensas, mas a dissolução compulsória só ocorrerá após o trânsito em julgado da decisão judicial.", correct: true },
+            { text: "Não pode ser dissolvida, pois a interferência estatal no funcionamento das associações é vedada.", correct: false },
+            { text: "Deve ser dissolvida, a menos que recorra da decisão no prazo de 24 horas.", correct: false },
+            { text: "Pode continuar suas atividades normalmente, pois apenas uma decisão do Supremo Tribunal Federal poderia determinar sua dissolução.", correct: false },
+            { text: "Pode ter suas atividades suspensas por decisão judicial, mas a dissolução compulsória depende de um ato do Poder Executivo.", correct: false }
+        ],
+        justification: "O dispositivo constitucional diferencia os requisitos para suspensão e para dissolução. A suspensão pode ocorrer por qualquer decisão judicial, mesmo que liminar. Já a dissolução compulsória, por ser uma medida mais drástica, exige que a decisão judicial tenha transitado em julgado, ou seja, não caiba mais recurso.",
+        legalRef: "Art. 5º, XIX, da Constituição Federal",
+        pageRef: "21",
+        article: '"as associações só poderão ser compulsoriamente dissolvidas ou ter suas atividades suspensas por decisão judicial, exigindo-se, no primeiro caso, o trânsito em julgado;"'
+    },
+    {
+        n: 11,
+        question: "Joaquim, proprietário de um grande terreno urbano não edificado, foi notificado pela prefeitura para que desse uma função social à sua propriedade. Anos depois, sem que Joaquim tomasse qualquer providência, o município iniciou um processo de desapropriação por interesse social. Nos termos da Constituição Federal, a regra geral para a indenização em caso de desapropriação por necessidade ou utilidade pública, ou por interesse social, é que ela seja:",
+        options: [
+            { text: "Posterior e em títulos da dívida pública.", correct: false },
+            { text: "Justa, prévia e em dinheiro, ressalvados os casos previstos na própria Constituição.", correct: true },
+            { text: "Paga em parcelas anuais, corrigidas monetariamente.", correct: false },
+            { text: "Dispensada, por se tratar de propriedade que não cumpria sua função social.", correct: false },
+            { text: "Justa e prévia, podendo ser em dinheiro ou em outros bens de valor equivalente.", correct: false },
+            { text: "Paga apenas após a conclusão da obra pública no local, e em títulos da dívida agrária.", correct: false }
+        ],
+        justification: "A regra geral constitucional para a desapropriação é que a indenização seja justa (valor de mercado), prévia (paga antes da perda da posse) e em dinheiro. As exceções (como pagamento em títulos) são previstas na própria Constituição para casos específicos, como a desapropriação-sanção.",
+        legalRef: "Art. 5º, XXIV, da Constituição Federal",
+        pageRef: "23",
+        article: '"a lei estabelecerá o procedimento para desapropriação por necessidade ou utilidade pública, ou por interesse social, mediante justa e prévia indenização em dinheiro, ressalvados os casos previstos nesta Constituição;"'
+    },
+    {
+        n: 12,
+        question: "Durante uma enchente de grandes proporções que assolou a cidade de Rio Belo, a Defesa Civil precisou de um local seguro para abrigar temporariamente as famílias desabrigadas. A autoridade competente requisitou o uso do galpão de uma empresa privada, pertencente a Sra. Lúcia. Ao final do uso, Sra. Lúcia constatou danos significativos no imóvel. De acordo com a Constituição Federal, a Sra. Lúcia:",
+        options: [
+            { text: "Não tem direito a indenização, pois o uso se deu por iminente perigo público.", correct: false },
+            { text: "Tem direito a uma indenização prévia, que deveria ter sido paga antes do uso do galpão.", correct: false },
+            { text: "Tem direito a uma indenização ulterior (posterior), pois houve dano.", correct: true },
+            { text: "Tem direito a uma indenização paga em títulos da dívida pública.", correct: false },
+            { text: "Não tem direito a indenização, pois a propriedade deve atender à sua função social em casos de desastre.", correct: false },
+            { text: "Tem direito a uma indenização ulterior, independentemente da ocorrência de dano.", correct: false }
+        ],
+        justification: "O instituto utilizado foi a requisição administrativa, aplicável em casos de iminente perigo público. A Constituição prevê que a indenização, nesses casos, é posterior ao uso (ulterior) e condicionada à existência de dano, o que ocorreu na situação descrita.",
+        legalRef: "Art. 5º, XXV, da Constituição Federal",
+        pageRef: "24",
+        article: '"no caso de iminente perigo público, a autoridade competente poderá usar de propriedade particular, assegurada ao proprietário indenização ulterior, se houver dano;"'
+    },
+    {
+        n: 13,
+        question: "A família de Pedro possui uma pequena propriedade rural, definida em lei como tal, onde todos trabalham para o sustento familiar. Devido a uma quebra de safra, a família contraiu uma dívida com um fornecedor de insumos agrícolas, diretamente ligada à sua atividade produtiva. O fornecedor, buscando receber o crédito, tentou penhorar a propriedade. Conforme a Constituição Federal, a penhora da pequena propriedade rural da família de Pedro:",
+        options: [
+            { text: "É permitida, pois dívidas decorrentes da atividade produtiva não são protegidas.", correct: false },
+            { text: "Não é permitida para pagamento de débitos decorrentes de sua atividade produtiva.", correct: true },
+            { text: "É permitida, pois a impenhorabilidade só se aplica a dívidas com o governo.", correct: false },
+            { text: "Não é permitida, mas a família perde a propriedade se não quitar a dívida em um ano.", correct: false },
+            { text: "É permitida, mas apenas sobre 50% do valor do imóvel.", correct: false },
+            { text: "Não é permitida, desde que a família não possua nenhum outro bem.", correct: false }
+        ],
+        justification: "A Constituição protege a pequena propriedade rural familiar, tornando-a impenhorável para dívidas que se originam da própria atividade produtiva desenvolvida no imóvel, como é o caso da dívida com fornecedores de insumos.",
+        legalRef: "Art. 5º, XXVI, da Constituição Federal",
+        pageRef: "25",
+        article: '"a pequena propriedade rural, assim definida em lei, desde que trabalhada pela família, não será objeto de penhora para pagamento de débitos decorrentes de sua atividade produtiva, dispondo a lei sobre os meios de financiar o seu desenvolvimento;"'
+    },
+    {
+        n: 14,
+        question: "Um famoso escritor faleceu, deixando um vasto acervo de obras literárias. Seus herdeiros desejam continuar recebendo os direitos autorais pela publicação e reprodução de seus livros. Segundo a Constituição Federal, o direito exclusivo de utilização, publicação ou reprodução das obras:",
+        options: [
+            { text: "Pertence aos autores e é intransmissível aos herdeiros.", correct: false },
+            { text: "É transmissível aos herdeiros de forma vitalícia, sem limitação de tempo.", correct: false },
+            { text: "É transmissível aos herdeiros pelo tempo que a lei fixar.", correct: true },
+            { text: "É transmissível aos herdeiros por um período fixo de 50 anos, conforme a própria Constituição.", correct: false },
+            { text: "Pertence ao Estado após a morte do autor.", correct: false },
+            { text: "É transmissível aos herdeiros, mas apenas para obras publicadas postumamente.", correct: false }
+        ],
+        justification: "O direito autoral é transmissível aos herdeiros, mas não de forma perpétua. A própria Constituição delega à lei a tarefa de fixar o prazo de duração dessa proteção após a morte do autor.",
+        legalRef: "Art. 5º, XXVII, da Constituição Federal",
+        pageRef: "26",
+        article: '"aos autores pertence o direito exclusivo de utilização, publicação ou reprodução de suas obras, transmissível aos herdeiros pelo tempo que a lei fixar;"'
+    },
+    {
+        n: 15,
+        question: "Ricardo, um inventor, desenvolveu uma nova máquina industrial que promete revolucionar um setor da economia. Ele busca proteger sua criação. A Constituição Federal estabelece que a lei assegurará aos autores de inventos industriais:",
+        options: [
+            { text: "Privilégio permanente para sua utilização.", correct: false },
+            { text: "Proteção apenas às criações, mas não à marca ou ao nome da empresa.", correct: false },
+            { text: "Privilégio temporário para sua utilização, tendo em vista o interesse social e o desenvolvimento tecnológico e econômico do País.", correct: true },
+            { text: "O direito de impedir qualquer desenvolvimento tecnológico similar por outras empresas.", correct: false },
+            { text: "Privilégio temporário, mas apenas se o invento não tiver finalidade econômica.", correct: false },
+            { text: "Proteção vitalícia, transmissível aos herdeiros, para a utilização do invento.", correct: false }
+        ],
+        justification: "A proteção à propriedade industrial (patentes) não é permanente, mas sim um privilégio temporário. Essa temporalidade visa equilibrar o interesse do inventor com o interesse social e o desenvolvimento tecnológico e econômico do país, permitindo que a invenção caia em domínio público após certo período.",
+        legalRef: "Art. 5º, XXIX, da Constituição Federal",
+        pageRef: "26",
+        article: '"a lei assegurará aos autores de inventos industriais privilégio temporário para sua utilização, bem como proteção às criações industriais, à propriedade das marcas, aos nomes de empresas e a outros signos distintivos, tendo em vista o interesse social e o desenvolvimento tecnológico e econômico do País;"'
+    },
+    {
+        n: 16,
+        question: "Um cidadão francês, falecido, possuía um apartamento no Rio de Janeiro. Ele deixou um cônjuge e um filho, ambos brasileiros. A lei francesa de sucessão é menos vantajosa para o cônjuge e o filho do que a lei brasileira. Neste caso, a sucessão do bem situado no Brasil será regulada:",
+        options: [
+            { text: "Pela lei francesa, pois era a lei pessoal do falecido.", correct: false },
+            { text: "Pela lei brasileira, pois o bem está situado no Brasil, independentemente de ser mais ou menos favorável.", correct: false },
+            { text: "Pela lei brasileira, pois ela é mais favorável ao cônjuge e ao filho brasileiros.", correct: true },
+            { text: "Por um acordo entre as autoridades do Brasil e da França.", correct: false },
+            { text: "Pela lei que os herdeiros escolherem, seja a brasileira ou a francesa.", correct: false },
+            { text: "Pela lei francesa, pois a Constituição brasileira não dispõe sobre sucessão de bens de estrangeiros.", correct: false }
+        ],
+        justification: "A regra é a aplicação da lei brasileira. Contudo, a Constituição estabelece uma exceção em benefício dos herdeiros brasileiros: se a lei pessoal do falecido (no caso, a francesa) for mais benéfica para eles, ela será aplicada. Como a questão afirma que a lei brasileira é a mais favorável, é ela que regulará a sucessão.",
+        legalRef: "Art. 5º, XXXI, da Constituição Federal",
+        pageRef: "27",
+        article: '"a sucessão de bens de estrangeiros situados no País será regulada pela lei brasileira em benefício do cônjuge ou dos filhos brasileiros, sempre que não lhes seja mais favorável a lei pessoal do \'de cujus\';"'
+    },
+    {
+        n: 17,
+        question: "O Estado, por meio de lei, criou uma nova agência reguladora para fiscalizar o setor de telecomunicações. Essa lei estabelece que todas as informações e dados técnicos das empresas do setor, mesmo os estratégicos e sigilosos, devem ser disponibilizados ao público em geral, sem nenhuma ressalva. A lei, em sua totalidade, é:",
+        options: [
+            { text: "Constitucional, pois o direito à informação dos cidadãos é absoluto.", correct: false },
+            { text: "Inconstitucional, pois viola o direito de petição das empresas.", correct: false },
+            { text: "Constitucional, pois o Estado tem o dever de promover a máxima transparência.", correct: false },
+            { text: "Inconstitucional, pois o direito a receber informações dos órgãos públicos ressalva aquelas cujo sigilo seja imprescindível à segurança da sociedade e do Estado.", correct: true },
+            { text: "Constitucional, pois o direito à informação coletiva se sobrepõe ao sigilo empresarial.", correct: false },
+            { text: "Inconstitucional, pois apenas o Poder Judiciário pode determinar a quebra de sigilo de informações de empresas.", correct: false }
+        ],
+        justification: "O direito à informação não é absoluto. A própria Constituição estabelece uma ressalva para informações cujo sigilo seja essencial à segurança da sociedade e do Estado. Uma lei que determina a publicidade irrestrita, sem prever essa exceção, é inconstitucional.",
+        legalRef: "Art. 5º, XXXIII, da Constituição Federal",
+        pageRef: "28",
+        article: '"todos têm direito a receber dos órgãos públicos informações de seu interesse particular, ou de interesse coletivo ou geral, que serão prestadas no prazo da lei, sob pena de responsabilidade, ressalvadas aquelas cujo sigilo seja imprescindível à segurança da sociedade e do Estado;"'
+    },
+    {
+        n: 18,
+        question: "Maria, cidadã brasileira, necessita de uma certidão de tempo de serviço para dar entrada em sua aposentadoria. Ela se dirige à repartição pública onde trabalhou, mas o servidor responsável exige o pagamento de uma taxa para a emissão do documento. A exigência da taxa é:",
+        options: [
+            { text: "Legal, pois a emissão de documentos públicos é um serviço que pode ser cobrado.", correct: false },
+            { text: "Ilegal, pois a Constituição assegura a todos a obtenção de certidões em repartições públicas para a defesa de direitos, independentemente do pagamento de taxas.", correct: true },
+            { text: "Legal, a menos que Maria comprove ser reconhecidamente pobre, na forma da lei.", correct: false },
+            { text: "Ilegal, mas apenas se a certidão for para fins judiciais.", correct: false },
+            { text: "Legal, pois o direito à gratuidade se aplica apenas ao direito de petição, e não à obtenção de certidões.", correct: false },
+            { text: "Ilegal, pois a cobrança de taxas para certidões só pode ser instituída por lei complementar.", correct: false }
+        ],
+        justification: "A Constituição garante a gratuidade na obtenção de certidões para a defesa de direitos (como o de se aposentar), não condicionando essa gratuidade à comprovação de pobreza. A exigência de taxa é, portanto, ilegal.",
+        legalRef: "Art. 5º, XXXIV, 'b', da Constituição Federal",
+        pageRef: "29",
+        article: '"são a todos assegurados, independentemente do pagamento de taxas: b) a obtenção de certidões em repartições públicas, para defesa de direitos e esclarecimento de situações de interesse pessoal;"'
+    },
+    {
+        n: 19,
+        question: "Após uma decisão desfavorável em um processo administrativo disciplinar, um servidor público alega que não teve a oportunidade de apresentar sua defesa e que a decisão foi baseada em acusações que ele desconhecia. Caso sua alegação seja verdadeira, o processo administrativo é nulo por violar o princípio constitucional:",
+        options: [
+            { text: "Da inafastabilidade da jurisdição.", correct: false },
+            { text: "Da presunção de inocência.", correct: false },
+            { text: "Do contraditório e da ampla defesa.", correct: true },
+            { text: "Do juiz natural.", correct: false },
+            { text: "Da segurança jurídica.", correct: false },
+            { text: "Da publicidade dos atos processuais.", correct: false }
+        ],
+        justification: "O princípio do contraditório garante o direito de ser informado de todas as acusações, e a ampla defesa garante o direito de se defender delas. A ausência de oportunidade de defesa em um processo administrativo disciplinar constitui uma violação direta a esse princípio, tornando o ato nulo.",
+        legalRef: "Art. 5º, LV, da Constituição Federal",
+        pageRef: "39",
+        article: '"aos litigantes, em processo judicial ou administrativo, e aos acusados em geral são assegurados o contraditório e ampla defesa, com os meios e recursos a ela inerentes;"'
+    },
+    {
+        n: 20,
+        question: "Em 2023, foi promulgada uma nova lei que alterou as regras para a aposentadoria de uma determinada categoria profissional, tornando-as mais rígidas. A lei determinou que suas novas regras se aplicariam retroativamente a todos os servidores que já haviam completado os requisitos para se aposentar pelas regras antigas, mas que ainda não haviam formalizado o pedido. Essa determinação da nova lei é:",
+        options: [
+            { text: "Constitucional, pois a lei pode retroagir em matéria previdenciária.", correct: false },
+            { text: "Inconstitucional, pois a lei não pode prejudicar o direito adquirido.", correct: true },
+            { text: "Constitucional, pois não existe direito adquirido contra mudança de regime previdenciário.", correct: false },
+            { text: "Inconstitucional, pois a lei só pode retroagir para beneficiar, em qualquer matéria.", correct: false },
+            { text: "Constitucional, desde que aprovada por quórum de lei complementar.", correct: false },
+            { text: "Inconstitucional, pois viola o ato jurídico perfeito e a coisa julgada.", correct: false }
+        ],
+        justification: "Os servidores que já haviam preenchido todos os requisitos para a aposentadoria pelas regras antigas possuíam um direito adquirido. Uma lei nova não pode retroagir para prejudicar esse direito, conforme o princípio da segurança jurídica.",
+        legalRef: "Art. 5º, XXXVI, da Constituição Federal",
+        pageRef: "30",
+        article: '"a lei não prejudicará o direito adquirido, o ato jurídico perfeito e a coisa julgada;"'
+    },
+    {
+        n: 21,
+        question: "Após um crime de grande repercussão nacional, o Congresso Nacional aprova uma lei criando um tribunal especial com a única finalidade de julgar os acusados daquele crime específico. A criação deste tribunal é:",
+        options: [
+            { text: "Constitucional, pois atende ao clamor público por justiça rápida.", correct: false },
+            { text: "Inconstitucional, pois a Constituição veda a existência de juízo ou tribunal de exceção.", correct: true },
+            { text: "Constitucional, desde que garanta o direito à ampla defesa dos acusados.", correct: false },
+            { text: "Inconstitucional, a menos que seja presidido por um Ministro do Supremo Tribunal Federal.", correct: false },
+            { text: "Constitucional, pois o Congresso Nacional tem competência para criar tribunais.", correct: false },
+            { text: "Inconstitucional, pois a criação de novos tribunais depende de proposta do Poder Judiciário.", correct: false }
+        ],
+        justification: "Tribunais de exceção são aqueles criados após a ocorrência de um fato, com a finalidade específica de julgá-lo. A Constituição proíbe expressamente a criação de tais tribunais, garantindo que todos sejam julgados por juízes e tribunais preexistentes e com competência definida em lei.",
+        legalRef: "Art. 5º, XXXVII, da Constituição Federal",
+        pageRef: "31",
+        article: '"não haverá juízo ou tribunal de exceção;"'
+    },
+    {
+        n: 22,
+        question: "Durante um julgamento pelo Tribunal do Júri, o advogado de defesa solicita que a votação dos jurados seja aberta e nominal, para garantir a transparência do veredito. O juiz nega o pedido. A decisão do juiz está:",
+        options: [
+            { text: "Incorreta, pois a publicidade é a regra nos atos processuais.", correct: false },
+            { text: "Correta, pois a Constituição assegura o sigilo das votações no Tribunal do Júri.", correct: true },
+            { text: "Incorreta, pois a soberania dos veredictos exige que cada jurado justifique publicamente seu voto.", correct: false },
+            { text: "Correta, mas apenas para crimes hediondos, para proteger os jurados.", correct: false },
+            { text: "Incorreta, pois a plenitude de defesa do réu inclui o direito de saber como cada jurado votou.", correct: false },
+            { text: "Correta, pois o sigilo das votações é uma opção do juiz presidente do júri.", correct: false }
+        ],
+        justification: "Uma das garantias constitucionais do Tribunal do Júri é justamente o sigilo das votações, que visa proteger os jurados de pressões externas e garantir que decidam de acordo com sua consciência. O pedido do advogado contraria expressamente essa garantia.",
+        legalRef: "Art. 5º, XXXVIII, 'b', da Constituição Federal",
+        pageRef: "31",
+        article: '"é reconhecida a instituição do júri, com a organização que lhe der a lei, assegurados: b) o sigilo das votações;"'
+    },
+    {
+        n: 23,
+        question: "Uma nova lei penal é publicada em 10 de maio de 2024, tornando crime uma conduta que até então era permitida. Mário praticou tal conduta no dia 09 de maio de 2024. Mário poderá ser punido com base na nova lei?",
+        options: [
+            { text: "Sim, pois a lei penal se aplica a fatos praticados antes de sua vigência.", correct: false },
+            { text: "Não, pois não há crime sem lei anterior que o defina.", correct: true },
+            { text: "Sim, desde que a conduta seja considerada de alta gravidade.", correct: false },
+            { text: "Não, a menos que a lei preveja expressamente sua aplicação retroativa.", correct: false },
+            { text: "Sim, pois a lei entra em vigor na data de sua publicação, alcançando fatos do dia anterior.", correct: false },
+            { text: "Não, pois a lei penal só pode retroagir para beneficiar o réu.", correct: false }
+        ],
+        justification: "Este é o princípio da anterioridade da lei penal. Para que uma conduta seja considerada crime, deve haver uma lei em vigor no momento em que a conduta foi praticada. Como Mário agiu antes da vigência da nova lei, sua conduta era lícita e ele não pode ser punido.",
+        legalRef: "Art. 5º, XXXIX, da Constituição Federal",
+        pageRef: "32",
+        article: '"não há crime sem lei anterior que o defina, nem pena sem prévia cominação legal;"'
+    },
+    {
+        n: 24,
+        question: "Uma lei publicada em 2024 diminuiu a pena para o crime de furto. Carlos foi condenado por furto em 2022, com base na lei antiga, que previa uma pena maior, e ainda está cumprindo sua pena. A nova lei:",
+        options: [
+            { text: "Não se aplica a Carlos, pois a condenação já transitou em julgado.", correct: false },
+            { text: "Aplica-se a Carlos, pois a lei penal retroagirá para beneficiar o réu.", correct: true },
+            { text: "Aplica-se a Carlos, mas apenas se ele ainda não tiver cumprido metade da pena.", correct: false },
+            { text: "Não se aplica a Carlos, pois a lei penal nunca retroage.", correct: false },
+            { text: "Aplica-se a Carlos, mas apenas se a sentença dele não tiver transitado em julgado.", correct: false },
+            { text: "Não se aplica a Carlos, pois a retroatividade só é permitida para crimes de menor potencial ofensivo.", correct: false }
+        ],
+        justification: "A nova lei, por ser mais benéfica (diminui a pena), deve retroagir para alcançar Carlos, mesmo que ele já tenha sido condenado com trânsito em julgado. A retroatividade benigna da lei penal é uma garantia constitucional.",
+        legalRef: "Art. 5º, XL, da Constituição Federal",
+        pageRef: "33",
+        article: '"a lei penal não retroagirá, salvo para beneficiar o réu;"'
+    },
+    {
+        n: 25,
+        question: "Qual dos crimes abaixo, segundo a Constituição Federal, é inafiançável e imprescritível, sujeito à pena de reclusão?",
+        options: [
+            { text: "Tortura.", correct: false },
+            { text: "Tráfico ilícito de entorpecentes.", correct: false },
+            { text: "Terrorismo.", correct: false },
+            { text: "Racismo.", correct: true },
+            { text: "Ação de grupos armados contra o Estado Democrático.", correct: false },
+            { text: "Homicídio qualificado.", correct: false }
+        ],
+        justification: "A Constituição atribui as três características (inafiançável, imprescritível e pena de reclusão) de forma expressa e conjunta apenas ao crime de racismo.",
+        legalRef: "Art. 5º, XLII, da Constituição Federal",
+        pageRef: "33",
+        article: '"a prática do racismo constitui crime inafiançável e imprescritível, sujeito à pena de reclusão, nos termos da lei;"'
+    },
+    {
+        n: 26,
+        question: "A prática de tortura, o tráfico ilícito de entorpecentes e drogas afins, o terrorismo e os definidos como crimes hediondos são, nos termos da Constituição Federal:",
+        options: [
+            { text: "Inafiançáveis e imprescritíveis.", correct: false },
+            { text: "Apenas inafiançáveis.", correct: false },
+            { text: "Insuscetíveis de graça ou anistia, mas afiançáveis.", correct: false },
+            { text: "Inafiançáveis e insuscetíveis de graça ou anistia.", correct: true },
+            { text: "Imprescritíveis e insuscetíveis de indulto.", correct: false },
+            { text: "Apenas imprescritíveis.", correct: false }
+        ],
+        justification: "O dispositivo constitucional agrupa esses crimes (conhecidos como \"3T+H\") e lhes atribui as características de serem inafiançáveis e insuscetíveis de graça ou anistia. Note que o texto não os classifica como imprescritíveis.",
+        legalRef: "Art. 5º, XLIII, da Constituição Federal",
+        pageRef: "34",
+        article: '"a lei considerará crimes inafiançáveis e insuscetíveis de graça ou anistia a prática da tortura, o tráfico ilícito de entorpecentes e drogas afins, o terrorismo e os definidos como crimes hediondos..."'
+    },
+    {
+        n: 27,
+        question: "Roberto foi condenado a pagar uma indenização de R$ 100.000,00 por um dano que causou. Ele faleceu antes de quitar a dívida, deixando uma herança de R$ 70.000,00 para seu único filho, Lucas. O credor da dívida pode:",
+        options: [
+            { text: "Cobrar de Lucas o valor integral de R$ 100.000,00, pois a dívida se transfere ao herdeiro.", correct: false },
+            { text: "Cobrar de Lucas apenas o valor de R$ 70.000,00, que é o limite do patrimônio transferido.", correct: true },
+            { text: "Não pode cobrar nada de Lucas, pois nenhuma pena passará da pessoa do condenado.", correct: false },
+            { text: "Cobrar de Lucas o valor de R$ 100.000,00, podendo penhorar bens pessoais de Lucas se a herança não for suficiente.", correct: false },
+            { text: "Cobrar de Lucas apenas 50% da dívida, ou seja, R$ 50.000,00.", correct: false },
+            { text: "Não pode cobrar nada, pois a obrigação de reparar o dano se extingue com a morte do devedor.", correct: false }
+        ],
+        justification: "O princípio da intranscendência da pena não se aplica à obrigação de reparar o dano. Essa obrigação civil pode ser executada contra os sucessores, mas a responsabilidade deles é limitada ao valor da herança recebida. Lucas só responde até o montante de R$ 70.000,00.",
+        legalRef: "Art. 5º, XLV, da Constituição Federal",
+        pageRef: "35",
+        article: '"nenhuma pena passará da pessoa do condenado, podendo a obrigação de reparar o dano e a decretação do perdimento de bens ser, nos termos da lei, estendidas aos sucessores e contra eles executadas, até o limite do valor do patrimônio transferido;"'
+    },
+    {
+        n: 28,
+        question: "A Constituição Federal estabelece um rol de penas que são permitidas no Brasil. Qual das alternativas abaixo apresenta uma pena expressamente VEDADA pela Constituição?",
+        options: [
+            { text: "Perda de bens.", correct: false },
+            { text: "Multa.", correct: false },
+            { text: "Prestação social alternativa.", correct: false },
+            { text: "Trabalhos forçados.", correct: true },
+            { text: "Suspensão ou interdição de direitos.", correct: false },
+            { text: "Privação ou restrição da liberdade.", correct: false }
+        ],
+        justification: "A Constituição Federal proíbe expressamente as penas de morte (salvo exceção), de caráter perpétuo, de trabalhos forçados, de banimento e cruéis. As demais alternativas listam penas permitidas pelo ordenamento jurídico.",
+        legalRef: "Art. 5º, XLVII, 'c', da Constituição Federal",
+        pageRef: "37",
+        article: '"não haverá penas: c) de trabalhos forçados;"'
+    },
+    {
+        n: 29,
+        question: "Em caso de guerra declarada pelo Presidente da República, nos termos da Constituição, qual pena, normalmente vedada, passa a ser admitida?",
+        options: [
+            { text: "Pena de banimento.", correct: false },
+            { text: "Pena de caráter perpétuo.", correct: false },
+            { text: "Pena de morte.", correct: true },
+            { text: "Pena de trabalhos forçados.", correct: false },
+            { text: "Penas cruéis.", correct: false },
+            { text: "Pena de cassação de direitos políticos.", correct: false }
+        ],
+        justification: "A regra geral é a proibição da pena de morte. No entanto, a própria Constituição estabelece uma exceção para a situação específica de guerra declarada, conforme as condições previstas no Art. 84, XIX.",
+        legalRef: "Art. 5º, XLVII, 'a', da Constituição Federal",
+        pageRef: "37",
+        article: '"não haverá penas: a) de morte, salvo em caso de guerra declarada, nos termos do art. 84, XIX;"'
+    },
+    {
+        n: 30,
+        question: "A Constituição Federal determina que a pena será cumprida em estabelecimentos distintos, de acordo com certos critérios. Assinale a alternativa que contém os critérios corretos previstos no texto constitucional.",
+        options: [
+            { text: "Natureza do delito, idade e sexo do apenado.", correct: true },
+            { text: "Raça, religião e condição social do apenado.", correct: false },
+            { text: "Natureza do delito, grau de instrução e profissão do apenado.", correct: false },
+            { text: "Idade, sexo e estado civil do apenado.", correct: false },
+            { text: "Apenas a natureza do delito.", correct: false },
+            { text: "Apenas a idade e o sexo do apenado.", correct: false }
+        ],
+        justification: "O inciso XLVIII lista expressamente esses três critérios (natureza do delito, idade e sexo) para a separação dos presos em estabelecimentos distintos, visando a individualização da pena.",
+        legalRef: "Art. 5º, XLVIII, da Constituição Federal",
+        pageRef: "37",
+        article: '"a pena será cumprida em estabelecimentos distintos, de acordo com a natureza do delito, a idade e o sexo do apenado;"'
+    },
+    {
+        n: 31,
+        question: "Joana, que cumpre pena em regime fechado, deu à luz recentemente. A Constituição Federal assegura às presidiárias:",
+        options: [
+            { text: "O direito à prisão domiciliar durante todo o período de amamentação.", correct: false },
+            { text: "A liberdade provisória para que possam permanecer com seus filhos.", correct: false },
+            { text: "Condições para que possam permanecer com seus filhos durante o período de amamentação.", correct: true },
+            { text: "O direito de cumprir o restante da pena em regime aberto.", correct: false },
+            { text: "A remissão de um terço da pena pelo nascimento do filho.", correct: false },
+            { text: "O direito de permanecer com os filhos no estabelecimento prisional até que eles completem 5 anos de idade.", correct: false }
+        ],
+        justification: "A garantia constitucional é a de que sejam oferecidas \"condições\" para a permanência com o filho durante a amamentação dentro do sistema prisional, não prevendo automaticamente a concessão de liberdade provisória ou prisão domiciliar.",
+        legalRef: "Art. 5º, L, da Constituição Federal",
+        pageRef: "38",
+        article: '"às presidiárias serão asseguradas condições para que possam permanecer com seus filhos durante o período de amamentação;"'
+    },
+    {
+        n: 32,
+        question: "Cláudio, brasileiro naturalizado, cometeu um crime comum na Itália em 2010. Em 2012, ele se naturalizou brasileiro. Em 2024, a Itália solicita sua extradição. De acordo com a Constituição Federal, a extradição de Cláudio:",
+        options: [
+            { text: "Será concedida, pois se trata de crime comum praticado antes da naturalização.", correct: true },
+            { text: "Não será concedida, pois nenhum brasileiro, nato ou naturalizado, pode ser extraditado.", correct: false },
+            { text: "Será concedida, pois o crime foi praticado após a naturalização.", correct: false },
+            { text: "Não será concedida, pois a extradição de naturalizado só é possível em caso de tráfico de drogas.", correct: false },
+            { text: "Será concedida, pois o Brasil tem tratado de extradição com a Itália.", correct: false },
+            { text: "Não será concedida, pois o crime já prescreveu segundo a lei brasileira.", correct: false }
+        ],
+        justification: "Cláudio é brasileiro naturalizado e cometeu o crime comum antes de se naturalizar. Essa é uma das duas hipóteses em que a Constituição permite a extradição de um brasileiro naturalizado.",
+        legalRef: "Art. 5º, LI, da Constituição Federal",
+        pageRef: "38",
+        article: '"nenhum brasileiro será extraditado, salvo o naturalizado, em caso de crime comum, praticado antes da naturalização, ou de comprovado envolvimento em tráfico ilícito de entorpecentes e drogas afins, na forma da lei;"'
+    },
+    {
+        n: 33,
+        question: "Um ativista político de um país estrangeiro cometeu um crime de opinião em sua nação de origem e fugiu para o Brasil. O governo de seu país solicita sua extradição. O pedido de extradição deve ser:",
+        options: [
+            { text: "Concedido, pois o Brasil coopera com outras nações no combate ao crime.", correct: false },
+            { text: "Negado, pois a Constituição Federal não permite a extradição de estrangeiro por crime político ou de opinião.", correct: true },
+            { text: "Concedido, desde que o crime também seja previsto na legislação brasileira.", correct: false },
+            { text: "Negado, a menos que o país de origem se comprometa a não aplicar a pena de morte.", correct: false },
+            { text: "Concedido, pois o ativista não é brasileiro.", correct: false },
+            { text: "Negado, pois a extradição de estrangeiros é totalmente vedada pela Constituição.", correct: false }
+        ],
+        justification: "A Constituição Federal veda de forma expressa a extradição de estrangeiros quando o motivo do pedido for a prática de crime político ou de opinião, sendo esta uma das bases para a concessão de asilo político.",
+        legalRef: "Art. 5º, LII, da Constituição Federal",
+        pageRef: "39",
+        article: '"não será concedida extradição de estrangeiro por crime político ou de opinião;"'
+    },
+    {
+        n: 34,
+        question: "Durante uma investigação, a polícia obteve uma confissão de um suspeito mediante tortura. Com base nessa confissão, encontrou a arma do crime. No processo judicial, a prova da confissão e a prova da arma do crime serão consideradas:",
+        options: [
+            { text: "Ambas admissíveis, pois a arma do crime é uma prova material.", correct: false },
+            { text: "Apenas a confissão será inadmissível, mas a arma do crime será admitida.", correct: false },
+            { text: "Ambas inadmissíveis, pois são provas obtidas por meios ilícitos, incluindo as que delas derivam.", correct: true },
+            { text: "Ambas admissíveis, se outras provas confirmarem a autoria do crime.", correct: false },
+            { text: "Apenas a arma do crime será inadmissível, mas a confissão pode ser usada se o réu a confirmar em juízo.", correct: false },
+            { text: "Ambas admissíveis, pois a vedação a provas ilícitas só se aplica a processos administrativos.", correct: false }
+        ],
+        justification: "A confissão obtida mediante tortura é uma prova ilícita. A arma encontrada com base nessa confissão é uma prova ilícita por derivação (teoria dos frutos da árvore envenenada). Portanto, ambas são inadmissíveis no processo.",
+        legalRef: "Art. 5º, LVI, da Constituição Federal",
+        pageRef: "40",
+        article: '"são inadmissíveis, no processo, as provas obtidas por meios ilícitos;"'
+    },
+    {
+        n: 35,
+        question: "Pedro foi preso em flagrante. Ao chegar à delegacia, a autoridade policial se recusa a informar o motivo da prisão e a identidade dos policiais que a efetuaram. Além disso, nega o pedido de Pedro para contatar sua família e um advogado, e não comunica a prisão ao juiz competente. Quais direitos constitucionais de Pedro foram violados?",
+        options: [
+            { text: "Apenas o direito de permanecer calado.", correct: false },
+            { text: "O direito à comunicação da prisão ao juiz e à família, o direito à assistência de advogado e o direito à identificação dos responsáveis pela prisão.", correct: true },
+            { text: "Apenas o direito de não ser preso senão por ordem judicial.", correct: false },
+            { text: "Apenas o direito a um julgamento rápido.", correct: false },
+            { text: "O direito de não produzir prova contra si mesmo e o direito a um intérprete.", correct: false },
+            { text: "O direito à presunção de inocência e o direito à liberdade provisória.", correct: false }
+        ],
+        justification: "A conduta da autoridade policial violou múltiplos direitos do preso: o de ter a prisão comunicada ao juiz e à família (LXII), o de ter assistência de advogado (LXIII) e o de saber quem o prendeu (LXIV).",
+        legalRef: "Art. 5º, incisos LXII, LXIII e LXIV, da Constituição Federal",
+        pageRef: "44",
+        article: '"LXII - a prisão de qualquer pessoa e o local onde se encontre serão comunicados imediatamente ao juiz competente e à família do preso ou à pessoa por ele indicada; LXIII - o preso será informado de seus direitos, entre os quais o de permanecer calado, sendo-lhe assegurada a assistência da família e de advogado; LXIV - o preso tem direito à identificação dos responsáveis por sua prisão ou por seu interrogatório policial;"'
+    },
+    {
+        n: 36,
+        question: "Uma prisão foi realizada sem flagrante delito e sem ordem escrita e fundamentada de autoridade judiciária competente. Tal prisão é considerada ilegal. A Constituição Federal determina que a prisão ilegal será:",
+        options: [
+            { text: "Mantida até a audiência de custódia.", correct: false },
+            { text: "Imediatamente relaxada pela autoridade policial.", correct: false },
+            { text: "Imediatamente relaxada pela autoridade judiciária.", correct: true },
+            { text: "Convertida em prisão preventiva automaticamente.", correct: false },
+            { text: "Anulada pelo Ministério Público.", correct: false },
+            { text: "Relaxada pelo advogado do preso, mediante habeas corpus.", correct: false }
+        ],
+        justification: "A Constituição determina que, uma vez constatada a ilegalidade da prisão, a autoridade competente para determinar sua soltura (relaxamento) é a autoridade judiciária, e não a policial.",
+        legalRef: "Art. 5º, LXV, da Constituição Federal",
+        pageRef: "44",
+        article: '"a prisão ilegal será imediatamente relaxada pela autoridade judiciária;"'
+    },
+    {
+        n: 37,
+        question: "A Constituição Federal veda a prisão civil por dívida, mas estabelece exceções. Atualmente, considerando o texto constitucional e a jurisprudência sumulada do STF, a única hipótese de prisão civil por dívida admitida no Brasil é a do:",
+        options: [
+            { text: "Depositário infiel.", correct: false },
+            { text: "Devedor de impostos.", correct: false },
+            { text: "Responsável pelo inadimplemento voluntário e inescusável de obrigação alimentícia.", correct: true },
+            { text: "Devedor de financiamento bancário.", correct: false },
+            { text: "Depositário infiel e do devedor de alimentos.", correct: false },
+            { text: "Administrador de massa falida que desvia recursos.", correct: false }
+        ],
+        justification: "Embora a Constituição preveja duas exceções, o STF, por meio da Súmula Vinculante 25, declarou ilícita a prisão do depositário infiel, em conformidade com tratados internacionais de direitos humanos. Assim, a única hipótese remanescente é a do devedor de alimentos.",
+        legalRef: "Art. 5º, LXVII, da Constituição Federal (e Súmula Vinculante 25 do STF)",
+        pageRef: "45",
+        article: '"não haverá prisão civil por dívida, salvo a do responsável pelo inadimplemento voluntário e inescusável de obrigação alimentícia e a do depositário infiel;"'
+    },
+    {
+        n: 38,
+        question: "Um cidadão está sendo ameaçado de sofrer uma prisão ilegal por parte de uma autoridade. Para proteger sua liberdade de locomoção, qual o remédio constitucional cabível?",
+        options: [
+            { text: "Mandado de Segurança.", correct: false },
+            { text: "Habeas Data.", correct: false },
+            { text: "Mandado de Injunção.", correct: false },
+            { text: "Ação Popular.", correct: false },
+            { text: "Habeas Corpus.", correct: true },
+            { text: "Direito de Petição.", correct: false }
+        ],
+        justification: "O Habeas Corpus é o remédio constitucional específico para proteger o direito de ir e vir (liberdade de locomoção), seja contra uma coação já existente (repressivo) ou contra uma ameaça de coação (preventivo), como no caso descrito.",
+        legalRef: "Art. 5º, LXVIII, da Constituição Federal",
+        pageRef: "45",
+        article: '"conceder-se-á habeas corpus sempre que alguém sofrer ou se achar ameaçado de sofrer violência ou coação em sua liberdade de locomoção, por ilegalidade ou abuso de poder;"'
+    },
+    {
+        n: 39,
+        question: "Um servidor público foi impedido de obter acesso aos seus próprios dados funcionais, que constam em um banco de dados da repartição onde trabalha, para verificar se suas informações pessoais estão corretas. O órgão público negou o acesso sem justificativa. Qual remédio constitucional é o adequado para assegurar o conhecimento de informações relativas à pessoa do impetrante?",
+        options: [
+            { text: "Mandado de Segurança.", correct: false },
+            { text: "Habeas Data.", correct: true },
+            { text: "Habeas Corpus.", correct: false },
+            { text: "Ação Civil Pública.", correct: false },
+            { text: "Direito de Petição.", correct: false },
+            { text: "Mandado de Injunção.", correct: false }
+        ],
+        justification: "O Habeas Data é a ação constitucional personalíssima destinada a garantir que o indivíduo possa conhecer e acessar as informações a seu respeito que constem em registros públicos ou de caráter público.",
+        legalRef: "Art. 5º, LXXII, 'a', da Constituição Federal",
+        pageRef: "49",
+        article: '"conceder-se-á habeas data: a) para assegurar o conhecimento de informações relativas à pessoa do impetrante, constantes de registros ou bancos de dados de entidades governamentais ou de caráter público;"'
+    },
+    {
+        n: 40,
+        question: "O direito constitucional ao aviso prévio para os trabalhadores rurais e urbanos, previsto no Art. 7º, ainda carece de uma norma regulamentadora para definir todos os seus aspectos. Caso um trabalhador se sinta prejudicado pela ausência dessa norma, o remédio constitucional cabível para suprir a omissão legislativa é o:",
+        options: [
+            { text: "Mandado de Segurança.", correct: false },
+            { text: "Ação Direta de Inconstitucionalidade por Omissão.", correct: false },
+            { text: "Mandado de Injunção.", correct: true },
+            { text: "Habeas Data.", correct: false },
+            { text: "Ação Popular.", correct: false },
+            { text: "Reclamação Constitucional.", correct: false }
+        ],
+        justification: "O Mandado de Injunção é o instrumento adequado para combater a omissão do poder público em regulamentar uma norma constitucional, quando essa omissão impede o exercício de um direito.",
+        legalRef: "Art. 5º, LXXI, da Constituição Federal",
+        pageRef: "48",
+        article: '"conceder-se-á mandado de injunção sempre que a falta de norma regulamentadora torne inviável o exercício dos direitos e liberdades constitucionais e das prerrogativas inerentes à nacionalidade, à soberania e à cidadania;"'
+    },
+    {
+        n: 41,
+        question: "Um partido político com apenas um deputado federal em exercício deseja impetrar um mandado de segurança coletivo para defender um direito de uma categoria profissional. Esse partido tem legitimidade para tal ato?",
+        options: [
+            { text: "Não, pois apenas sindicatos e associações podem impetrar mandado de segurança coletivo.", correct: false },
+            { text: "Sim, pois a Constituição legitima partido político com representação no Congresso Nacional, o que inclui ter ao menos um deputado ou senador.", correct: true },
+            { text: "Não, pois o partido político só pode impetrar mandado de segurança coletivo em defesa de seus próprios filiados.", correct: false },
+            { text: "Sim, mas apenas se o partido tiver representação em ambas as Casas do Congresso Nacional (Câmara e Senado).", correct: false },
+            { text: "Não, pois é necessário ter no mínimo 5% dos deputados federais para ter legitimidade.", correct: false },
+            { text: "Sim, mas o partido precisaria de autorização expressa de cada membro da categoria a ser defendida.", correct: false }
+        ],
+        justification: "A exigência constitucional é que o partido político tenha \"representação no Congresso Nacional\". Ter ao menos um Deputado Federal ou um Senador já satisfaz esse requisito, conferindo legitimidade ao partido para impetrar o mandado de segurança coletivo.",
+        legalRef: "Art. 5º, LXX, 'a', da Constituição Federal",
+        pageRef: "47",
+        article: '"o mandado de segurança coletivo pode ser impetrado por: a) partido político com representação no Congresso Nacional;"'
+    },
+    {
+        n: 42,
+        question: "Um cidadão descobre que o prefeito de sua cidade realizou uma obra superfaturada, causando grande prejuízo ao patrimônio público. Para anular este ato lesivo, qual o instrumento que o cidadão pode utilizar?",
+        options: [
+            { text: "Ação Civil Pública.", correct: false },
+            { text: "Mandado de Segurança.", correct: false },
+            { text: "Ação Popular.", correct: true },
+            { text: "Representação ao Tribunal de Contas.", correct: false },
+            { text: "Habeas Data.", correct: false },
+            { text: "Mandado de Injunção.", correct: false }
+        ],
+        justification: "A Ação Popular é o mecanismo constitucional que permite a qualquer cidadão (pessoa no gozo de seus direitos políticos) buscar a anulação de atos lesivos ao patrimônio público, à moralidade administrativa, ao meio ambiente e ao patrimônio histórico e cultural.",
+        legalRef: "Art. 5º, LXXIII, da Constituição Federal",
+        pageRef: "50",
+        article: '"qualquer cidadão é parte legítima para propor ação popular que vise a anular ato lesivo ao patrimônio público..."'
+    },
+    {
+        n: 43,
+        question: "A Constituição Federal garante assistência jurídica integral e gratuita. Essa garantia é estendida a:",
+        options: [
+            { text: "Todos os cidadãos brasileiros, sem exceção.", correct: false },
+            { text: "Apenas àqueles que são réus em processos criminais.", correct: false },
+            { text: "Aos que comprovarem insuficiência de recursos.", correct: true },
+            { text: "Apenas aos reconhecidamente pobres, para o registro de nascimento e certidão de óbito.", correct: false },
+            { text: "A todos que a solicitarem, bastando a simples declaração de necessidade.", correct: false },
+            { text: "Apenas para impetrar Habeas Corpus e Habeas Data.", correct: false }
+        ],
+        justification: "A gratuidade da assistência jurídica prestada pelo Estado não é universal. É um direito destinado àqueles que efetivamente comprovem não ter condições financeiras de arcar com os custos de um advogado e do processo.",
+        legalRef: "Art. 5º, LXXIV, da Constituição Federal",
+        pageRef: "52",
+        article: '"o Estado prestará assistência jurídica integral e gratuita aos que comprovarem insuficiência de recursos;"'
+    },
+    {
+        n: 44,
+        question: "As normas que definem os direitos e garantias fundamentais previstos na Constituição Federal, como o direito à vida, à liberdade e à igualdade, têm:",
+        options: [
+            { text: "Aplicação mediata, dependendo sempre de lei regulamentadora.", correct: false },
+            { text: "Aplicação imediata.", correct: true },
+            { text: "Aplicação suspensa até que o Congresso Nacional as regulamente.", correct: false },
+            { text: "Aplicação facultativa, a critério do juiz.", correct: false },
+            { text: "Aplicação programática, servindo apenas como um guia para o legislador.", correct: false },
+            { text: "Aplicação imediata, salvo as que tratam de direitos individuais.", correct: false }
+        ],
+        justification: "Este parágrafo estabelece que os direitos e garantias fundamentais não são meras promessas ou normas programáticas; eles devem ser aplicados diretamente pelos órgãos estatais, independentemente de regulamentação posterior, na maior medida possível.",
+        legalRef: "Art. 5º, § 1º, da Constituição Federal",
+        pageRef: "53",
+        article: '"As normas definidoras dos direitos e garantias fundamentais têm aplicação imediata."'
+    },
+    {
+        n: 45,
+        question: "Um tratado internacional sobre direitos humanos foi aprovado na Câmara dos Deputados em dois turnos, por três quintos dos votos, e no Senado Federal em apenas um turno, também por três quintos. Esse tratado será equivalente a:",
+        options: [
+            { text: "Emenda Constitucional.", correct: false },
+            { text: "Lei Complementar.", correct: false },
+            { text: "Lei Ordinária.", correct: false },
+            { text: "Decreto Legislativo com força de lei.", correct: false },
+            { text: "Norma supralegal, mas infraconstitucional.", correct: false },
+            { text: "Não terá validade no ordenamento jurídico brasileiro por vício de forma.", correct: true }
+        ],
+        justification: "O rito de aprovação para que um tratado de direitos humanos tenha status de emenda constitucional é análogo ao de uma PEC: aprovação em cada Casa (Câmara e Senado), em dois turnos, por um quórum qualificado de três quintos. Como no caso descrito o tratado não foi aprovado em dois turnos no Senado, ele não cumpriu o rito e, portanto, não terá equivalência de emenda.",
+        legalRef: "Art. 5º, § 3º, da Constituição Federal",
+        pageRef: "55",
+        article: '"Os tratados e convenções internacionais sobre direitos humanos que forem aprovados, em cada Casa do Congresso Nacional, em dois turnos, por três quintos dos votos dos respectivos membros, serão equivalentes às emendas constitucionais."'
+    },
+    {
+        n: 46,
+        question: "Qual dos seguintes direitos NÃO é considerado um direito social, de acordo com o rol expresso no Art. 6º da Constituição Federal?",
+        options: [
+            { text: "Educação.", correct: false },
+            { text: "Moradia.", correct: false },
+            { text: "Transporte.", correct: false },
+            { text: "Propriedade.", correct: true },
+            { text: "Alimentação.", correct: false },
+            { text: "Lazer.", correct: false }
+        ],
+        justification: "O direito de propriedade é um direito individual previsto no Art. 5º, XXII, e não um direito social listado no rol do Art. 6º.",
+        legalRef: "Art. 6º da Constituição Federal",
+        pageRef: "58",
+        article: '"São direitos sociais a educação, a saúde, a alimentação, o trabalho, a moradia, o transporte, o lazer, a segurança, a previdência social, a proteção à maternidade e à infância, a assistência aos desamparados, na forma desta Constituição."'
+    },
+    {
+        n: 47,
+        question: "O direito social à alimentação foi incluído no Art. 6º da Constituição Federal por meio de uma Emenda Constitucional. Isso demonstra que:",
+        options: [
+            { text: "Os direitos sociais são imutáveis.", correct: false },
+            { text: "O rol de direitos sociais é exemplificativo e pode ser ampliado.", correct: true },
+            { text: "Apenas o poder constituinte originário pode definir direitos sociais.", correct: false },
+            { text: "O direito à alimentação já estava implícito no direito à saúde.", correct: false },
+            { text: "Os direitos sociais não são cláusulas pétreas.", correct: false },
+            { text: "Apenas o direito à educação e à saúde são considerados fundamentais.", correct: false }
+        ],
+        justification: "A inclusão de novos direitos sociais, como a alimentação e o transporte, por meio de Emendas Constitucionais, demonstra que o rol do Art. 6º não é taxativo (fechado), mas sim exemplificativo, podendo ser expandido para abarcar novas demandas sociais.",
+        legalRef: "Art. 6º da Constituição Federal (com a redação dada pela EC nº 64/2010)",
+        pageRef: "58, 59",
+        article: '"São direitos sociais a educação, a saúde, a alimentação, o trabalho, a moradia, o transporte, o lazer, a segurança, a previdência social, a proteção à maternidade e à infância, a assistência aos desamparados, na forma desta Constituição."'
+    },
+    {
+        n: 48,
+        question: "A Emenda Constitucional nº 114/2021 incluiu o parágrafo único no Art. 6º da Constituição, estabelecendo o direito a uma renda básica familiar. Esse direito é garantido a:",
+        options: [
+            { text: "Todo brasileiro, independentemente de sua condição social.", correct: false },
+            { text: "Todo brasileiro e estrangeiro residente em situação de pobreza.", correct: false },
+            { text: "Todo brasileiro em situação de vulnerabilidade social.", correct: true },
+            { text: "Apenas às famílias com crianças em idade escolar.", correct: false },
+            { text: "Apenas aos desempregados.", correct: false },
+            { text: "A todos os que recebem até um salário mínimo.", correct: false }
+        ],
+        justification: "O texto constitucional é específico ao delimitar o público-alvo do benefício como \"todo brasileiro em situação de vulnerabilidade social\", um conceito mais amplo que apenas pobreza ou desemprego.",
+        legalRef: "Art. 6º, parágrafo único, da Constituição Federal",
+        pageRef: "59",
+        article: '"Todo brasileiro em situação de vulnerabilidade social terá direito a uma renda básica familiar, garantida pelo poder público em programa permanente de transferência de renda..."'
+    },
+    {
+        n: 49,
+        question: "A proteção da relação de emprego contra despedida arbitrária ou sem justa causa, conforme o Art. 7º, I, da Constituição Federal, deve ser regulamentada por:",
+        options: [
+            { text: "Lei ordinária.", correct: false },
+            { text: "Lei complementar.", correct: true },
+            { text: "Medida provisória.", correct: false },
+            { text: "Decreto do Poder Executivo.", correct: false },
+            { text: "Convenção coletiva de trabalho.", correct: false },
+            { text: "A própria Constituição.", correct: false }
+        ],
+        justification: "O inciso I do Art. 7º determina expressamente que a regulamentação da proteção contra a despedida arbitrária deve ser feita por meio de lei complementar, uma espécie normativa que exige um quórum de aprovação mais rigoroso.",
+        legalRef: "Art. 7º, I, da Constituição Federal",
+        pageRef: "63",
+        article: '"relação de emprego protegida contra despedida arbitrária ou sem justa causa, nos termos de lei complementar, que preverá indenização compensatória, dentre outros direitos;"'
+    },
+    {
+        n: 50,
+        question: "O salário mínimo, fixado em lei e nacionalmente unificado, tem como uma de suas características, segundo a Constituição Federal, a:",
+        options: [
+            { text: "Vinculação como índice de reajuste para contratos privados.", correct: false },
+            { text: "Vedação de sua vinculação para qualquer fim.", correct: true },
+            { text: "Atualização anual de acordo com o crescimento do PIB.", correct: false },
+            { text: "Definição de valores diferentes para cada região do país.", correct: false },
+            { text: "Utilização como piso para a remuneração de servidores públicos, sem exceções.", correct: false },
+            { text: "Fixação por meio de decreto presidencial.", correct: false }
+        ],
+        justification: "A parte final do inciso IV do Art. 7º proíbe expressamente que o salário mínimo seja utilizado como indexador ou fator de reajuste para outras obrigações, contratos ou remunerações, a fim de preservar sua função de atender às necessidades vitais básicas do trabalhador.",
+        legalRef: "Art. 7º, IV, da Constituição Federal",
+        pageRef: "64",
+        article: '"...sendo vedada sua vinculação para qualquer fim;"'
+    },
+    {
+        n: 51,
+        question: "Um acordo coletivo de trabalho foi firmado entre um sindicato de empregados e uma empresa, prevendo uma redução de 10% nos salários de todos os funcionários por um período de seis meses, a fim de evitar demissões em massa durante uma crise financeira. Essa cláusula do acordo é:",
+        options: [
+            { text: "Nula, pois a irredutibilidade do salário é um direito absoluto.", correct: false },
+            { text: "Válida, pois a Constituição permite a redução salarial mediante convenção ou acordo coletivo.", correct: true },
+            { text: "Nula, pois a redução salarial só pode ser feita por lei.", correct: false },
+            { text: "Válida, mas apenas se aprovada em referendo por todos os empregados da empresa.", correct: false },
+            { text: "Nula, pois a redução só seria possível para os que recebem acima do piso da categoria.", correct: false },
+            { text: "Válida, desde que a empresa se comprometa a não ter lucro no período.", correct: false }
+        ],
+        justification: "O princípio da irredutibilidade salarial não é absoluto. A própria Constituição prevê uma exceção, permitindo que o salário seja reduzido por meio de negociação coletiva (convenção ou acordo coletivo), como forma de flexibilizar as relações de trabalho em situações de crise.",
+        legalRef: "Art. 7º, VI, da Constituição Federal",
+        pageRef: "66",
+        article: '"irredutibilidade do salário, salvo o disposto em convenção ou acordo coletivo;"'
+    },
+    {
+        n: 52,
+        question: "A remuneração do trabalho noturno, para os trabalhadores urbanos e rurais, deve ser:",
+        options: [
+            { text: "Superior à do diurno, em no mínimo 20%.", correct: false },
+            { text: "Superior à do diurno, não especificando a Constituição um percentual mínimo.", correct: true },
+            { text: "Igual à do diurno, mas com jornada de trabalho reduzida.", correct: false },
+            { text: "Superior à do diurno, em no mínimo 50%.", correct: false },
+            { text: "A mesma do diurno, sendo o adicional uma faculdade do empregador.", correct: false },
+            { text: "Superior à do diurno, conforme percentual fixado em decreto.", correct: false }
+        ],
+        justification: "A Constituição estabelece a obrigatoriedade de uma remuneração superior para o trabalho noturno, mas não fixa um percentual mínimo. Esse percentual é definido pela legislação infraconstitucional (CLT). A alternativa que afirma ser superior em 50% confunde com a remuneração do serviço extraordinário (inciso XVI).",
+        legalRef: "Art. 7º, IX, da Constituição Federal",
+        pageRef: "67",
+        article: '"remuneração do trabalho noturno superior à do diurno;"'
+    },
+    {
+        n: 53,
+        question: "A Constituição Federal estabelece uma jornada de 6 horas para o trabalho realizado em turnos ininterruptos de revezamento. Essa jornada pode ser alterada?",
+        options: [
+            { text: "Não, é uma regra absoluta para proteger a saúde do trabalhador.", correct: false },
+            { text: "Sim, pode ser ampliada mediante negociação coletiva.", correct: true },
+            { text: "Sim, pode ser alterada por acordo individual escrito entre empregado e empregador.", correct: false },
+            { text: "Não, a menos que o trabalho não seja insalubre.", correct: false },
+            { text: "Sim, mas apenas para 7 horas diárias, por meio de lei específica.", correct: false },
+            { text: "Não, pois se trata de direito fundamental do trabalhador.", correct: false }
+        ],
+        justification: "Assim como a irredutibilidade salarial, a jornada de 6 horas para turnos de revezamento pode ser flexibilizada. A Constituição permite que, por meio de negociação coletiva, essa jornada seja ampliada.",
+        legalRef: "Art. 7º, XIV, da Constituição Federal",
+        pageRef: "68",
+        article: '"jornada de seis horas para o trabalho realizado em turnos ininterruptos de revezamento, salvo negociação coletiva;"'
+    },
+    {
+        n: 54,
+        question: "A remuneração do serviço extraordinário (hora extra) deve ser superior à do normal em:",
+        options: [
+            { text: "No mínimo, 20%.", correct: false },
+            { text: "Exatamente 50%.", correct: false },
+            { text: "No mínimo, 50%.", correct: true },
+            { text: "No mínimo, 100% aos domingos e feriados.", correct: false },
+            { text: "Um percentual a ser definido livremente entre empregado e empregador.", correct: false },
+            { text: "No mínimo, 25%.", correct: false }
+        ],
+        justification: "O texto constitucional é claro ao fixar um adicional mínimo de 50% para as horas extras, garantindo uma remuneração maior para o trabalho que excede a jornada normal.",
+        legalRef: "Art. 7º, XVI, da Constituição Federal",
+        pageRef: "69",
+        article: '"remuneração do serviço extraordinário superior, no mínimo, em cinquenta por cento à do normal;"'
+    },
+    {
+        n: 55,
+        question: "A licença à gestante, sem prejuízo do emprego e do salário, tem a duração constitucionalmente prevista de:",
+        options: [
+            { text: "90 dias.", correct: false },
+            { text: "120 dias.", correct: true },
+            { text: "150 dias.", correct: false },
+            { text: "180 dias.", correct: false },
+            { text: "O período que a lei fixar.", correct: false },
+            { text: "6 meses.", correct: false }
+        ],
+        justification: "A Constituição Federal estabelece o prazo de 120 dias para a licença-maternidade. Prazos maiores podem ser concedidos por lei ou negociação coletiva, mas o piso constitucional é de 120 dias.",
+        legalRef: "Art. 7º, XVIII, da Constituição Federal",
+        pageRef: "69",
+        article: '"licença à gestante, sem prejuízo do emprego e do salário, com a duração de cento e vinte dias;"'
+    },
+    {
+        n: 56,
+        question: "Um trabalhador foi demitido em 01 de junho de 2022. Ele deseja ajuizar uma reclamação trabalhista para pleitear créditos não pagos durante seu contrato de trabalho. De acordo com a Constituição Federal, ele tem até que data para ajuizar a ação?",
+        options: [
+            { text: "01 de junho de 2027.", correct: false },
+            { text: "01 de junho de 2025.", correct: false },
+            { text: "01 de junho de 2024.", correct: true },
+            { text: "31 de maio de 2027.", correct: false },
+            { text: "31 de maio de 2024.", correct: false },
+            { text: "Não há prazo limite.", correct: false }
+        ],
+        justification: "O trabalhador tem um prazo limite de 2 anos, contados a partir da data de extinção do contrato, para ajuizar a ação. Portanto, se ele foi demitido em 01 de junho de 2022, o prazo final é 01 de junho de 2024.",
+        legalRef: "Art. 7º, XXIX, da Constituição Federal",
+        pageRef: "71",
+        article: '"ação, quanto aos créditos resultantes das relações de trabalho, com prazo prescricional de cinco anos para os trabalhadores urbanos e rurais, até o limite de dois anos após a extinção do contrato de trabalho;"'
+    },
+    {
+        n: 57,
+        question: "A Constituição Federal proíbe o trabalho noturno, perigoso ou insalubre a menores de uma certa idade, e qualquer trabalho a menores de outra idade, com uma ressalva. Qual é a regra correta?",
+        options: [
+            { text: "Proibição de qualquer trabalho a menores de 14 anos, salvo na condição de aprendiz a partir de 12 anos.", correct: false },
+            { text: "Proibição de trabalho noturno, perigoso ou insalubre a menores de 18 anos, e de qualquer trabalho a menores de 16 anos, salvo na condição de aprendiz a partir de 14 anos.", correct: true },
+            { text: "Proibição de qualquer trabalho a menores de 16 anos, sem exceções.", correct: false },
+            { text: "Proibição de trabalho noturno, perigoso ou insalubre a menores de 21 anos, e de qualquer trabalho a menores de 18 anos.", correct: false },
+            { text: "Proibição de qualquer trabalho a menores de 18 anos, salvo na condição de aprendiz a partir de 16 anos.", correct: false },
+            { text: "Proibição de trabalho perigoso a menores de 18 anos, mas permitindo o trabalho noturno a partir dos 16.", correct: false }
+        ],
+        justification: "O dispositivo estabelece uma escala de proteção: nenhuma forma de trabalho antes dos 16 anos (exceto como aprendiz a partir dos 14), e, entre 16 e 18 anos, o trabalho é permitido, desde que não seja noturno, perigoso ou insalubre.",
+        legalRef: "Art. 7º, XXXIII, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"proibição de trabalho noturno, perigoso ou insalubre a menores de dezoito anos e de qualquer trabalho a menores de dezesseis anos, salvo na condição de aprendiz, a partir de quatorze anos;"'
+    },
+    {
+        n: 58,
+        question: "Qual dos direitos dos trabalhadores urbanos e rurais listados abaixo NÃO se estende aos trabalhadores domésticos, segundo o parágrafo único do Art. 7º da Constituição?",
+        options: [
+            { text: "Salário mínimo.", correct: false },
+            { text: "Décimo terceiro salário.", correct: false },
+            { text: "Férias anuais remuneradas com um terço a mais.", correct: false },
+            { text: "Piso salarial proporcional à extensão e à complexidade do trabalho.", correct: true },
+            { text: "Repouso semanal remunerado, preferencialmente aos domingos.", correct: false },
+            { text: "Aposentadoria.", correct: false }
+        ],
+        justification: "O parágrafo único do Art. 7º estende diversos direitos aos trabalhadores domésticos, mas o inciso V, que trata do piso salarial, não está entre eles. Os domésticos têm direito ao salário mínimo (inciso IV), mas não a um piso salarial específico da categoria.",
+        legalRef: "Art. 7º, parágrafo único, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: 'Parágrafo único. São assegurados à categoria dos trabalhadores domésticos os direitos previstos nos incisos IV, VI, VII, VIII, X, XIII, XV, XVI, XVII, XVIII, XIX, XXI, XXII, XXIV, XXVI, XXX, XXXI e XXXIII e, atendidas as condições estabelecidas em lei e observada a simplificação do cumprimento das obrigações tributárias, principais e acessórias, decorrentes da relação de trabalho e suas peculiaridades, os previstos nos incisos I, II, III, IX, XII, XXV e XXVIII, bem como a sua integração à previdência social.'
+    },
+    {
+        n: 59,
+        question: "A criação de um sindicato representativo da categoria dos metalúrgicos em um município:",
+        options: [
+            { text: "Depende de autorização prévia do Ministério do Trabalho e Emprego.", correct: false },
+            { text: "É livre, não podendo a lei exigir autorização do Estado, ressalvado o registro no órgão competente.", correct: true },
+            { text: "É permitida, mesmo que já exista outro sindicato da mesma categoria na mesma base territorial.", correct: false },
+            { text: "É vedada, pois a base territorial mínima para um sindicato é o estado.", correct: false },
+            { text: "Depende de lei municipal específica autorizando sua criação.", correct: false },
+            { text: "É livre, mas o Poder Público pode intervir em sua organização para garantir a democracia interna.", correct: false }
+        ],
+        justification: "A Constituição assegura a liberdade de associação sindical, vedando a exigência de autorização do Estado. A única ressalva é a necessidade de registro no órgão competente (Ministério do Trabalho), que tem a finalidade de controle da unicidade sindical e publicidade.",
+        legalRef: "Art. 8º, I, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"é livre a associação profissional ou sindical, observado o seguinte: I - a lei não poderá exigir autorização do Estado para a fundação de sindicato, ressalvado o registro no órgão competente, vedadas ao Poder Público a interferência e a intervenção na organização sindical;"'
+    },
+    {
+        n: 60,
+        question: "Um empregado de uma empresa foi eleito para cargo de direção sindical, na condição de suplente. Sua candidatura foi registrada em 10 de março de 2023, e o mandato se encerrou em 09 de março de 2024. Até quando dura sua estabilidade no emprego?",
+        options: [
+            { text: "Ele não tem estabilidade, pois é suplente.", correct: false },
+            { text: "Até 10 de março de 2024.", correct: false },
+            { text: "Até 09 de março de 2025, salvo se cometer falta grave.", correct: true },
+            { text: "Apenas durante o período do mandato.", correct: false },
+            { text: "Até 09 de março de 2026.", correct: false },
+            { text: "Ele tem estabilidade vitalícia no emprego.", correct: false }
+        ],
+        justification: "A estabilidade do dirigente sindical (inclusive o suplente, conforme jurisprudência do STF) vai desde o registro da candidatura até um ano após o final do mandato. Como o mandato terminou em 09/03/2024, a estabilidade se estende até 09/03/2025.",
+        legalRef: "Art. 8º, VIII, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"é vedada a dispensa do empregado sindicalizado a partir do registro da candidatura a cargo de direção ou representação sindical e, se eleito, ainda que suplente, até um ano após o final do mandato, salvo se cometer falta grave nos termos da lei."'
+    },
+    {
+        n: 61,
+        question: "O direito de greve é assegurado aos trabalhadores. Compete a quem decidir sobre a oportunidade de exercê-lo e sobre os interesses que devam por meio dele defender?",
+        options: [
+            { text: "Ao sindicato da categoria, exclusivamente.", correct: false },
+            { text: "Aos trabalhadores.", correct: true },
+            { text: "Ao empregador, em negociação com os trabalhadores.", correct: false },
+            { text: "Ao Ministério Público do Trabalho.", correct: false },
+            { text: "À Justiça do Trabalho.", correct: false },
+            { text: "Ao governo federal.", correct: false }
+        ],
+        justification: "A Constituição atribui aos próprios trabalhadores a titularidade do direito de greve, cabendo a eles, coletivamente, a decisão sobre a conveniência de iniciar o movimento e sobre as reivindicações a serem defendidas.",
+        legalRef: "Art. 9º, caput, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"É assegurado o direito de greve, competindo aos trabalhadores decidir sobre a oportunidade de exercê-lo e sobre os interesses que devam por meio dele defender."'
+    },
+    {
+        n: 62,
+        question: "Nas empresas com mais de duzentos empregados, a Constituição Federal assegura:",
+        options: [
+            { text: "A eleição de um representante dos empregados com estabilidade no emprego.", correct: false },
+            { text: "A eleição de um representante destes com a finalidade exclusiva de promover-lhes o entendimento direto com os empregadores.", correct: true },
+            { text: "A participação obrigatória de um representante dos empregados no conselho de administração.", correct: false },
+            { text: "A criação de um sindicato interno.", correct: false },
+            { text: "A eleição de três representantes dos empregados para fiscalizar as condições de trabalho.", correct: false },
+            { text: "A indicação, pela diretoria, de um representante dos empregados para negociações salariais.", correct: false }
+        ],
+        justification: "O Art. 11 estabelece a eleição de um representante com a finalidade específica de promover a comunicação e o entendimento direto com os empregadores, não se confundindo com a representação sindical.",
+        legalRef: "Art. 11 da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"Nas empresas de mais de duzentos empregados, é assegurada a eleição de um representante destes com a finalidade exclusiva de promover-lhes o entendimento direto com os empregadores."'
+    },
+    {
+        n: 63,
+        question: "Ana, nascida no Brasil, é filha de pais argentinos que estavam no país a serviço diplomático da Argentina. Ana é considerada:",
+        options: [
+            { text: "Brasileira nata, pelo critério do jus soli.", correct: false },
+            { text: "Argentina, não sendo brasileira nata, pois seus pais estavam a serviço de seu país.", correct: true },
+            { text: "Brasileira naturalizada, se assim requerer após a maioridade.", correct: false },
+            { text: "Apátrida, até que opte por uma das nacionalidades.", correct: false },
+            { text: "Brasileira nata, mas apenas se for registrada em repartição brasileira.", correct: false },
+            { text: "Argentina, mas pode adquirir a nacionalidade brasileira ordinária com um ano de residência.", correct: false }
+        ],
+        justification: "A regra do jus soli (nascimento em território brasileiro) tem uma exceção: os filhos de estrangeiros que estejam a serviço de seu país de origem. Nesse caso, a nacionalidade de Ana será a de seus pais (argentina).",
+        legalRef: "Art. 12, I, 'a', da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"São brasileiros: I - natos: a) os nascidos na República Federativa do Brasil, ainda que de pais estrangeiros, desde que estes não estejam a serviço de seu país;"'
+    },
+    {
+        n: 64,
+        question: "Filho de mãe brasileira, nascido nos Estados Unidos, cujo pai é americano e a mãe não estava a serviço do Brasil. Para que ele seja considerado brasileiro nato, uma das condições previstas na Constituição é que:",
+        options: [
+            { text: "Ele venha a residir no Brasil e opte, a qualquer tempo, depois de atingida a maioridade, pela nacionalidade brasileira.", correct: true },
+            { text: "Ele renuncie à nacionalidade americana.", correct: false },
+            { text: "Ele preste serviço militar no Brasil.", correct: false },
+            { text: "Ele resida no Brasil por 15 anos ininterruptos.", correct: false },
+            { text: "A mãe retorne ao Brasil e registre o nascimento.", correct: false },
+            { text: "Ele se case com uma cidadã brasileira.", correct: false }
+        ],
+        justification: "Para os nascidos no estrangeiro de pai ou mãe brasileira (que não estejam a serviço), uma das formas de adquirir a nacionalidade nata é a chamada \"opção confirmativa\": após atingir a maioridade, a pessoa vem residir no Brasil e formaliza sua opção pela nacionalidade brasileira perante a Justiça Federal.",
+        legalRef: "Art. 12, I, 'c', da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"São brasileiros: I - natos: c) os nascidos no estrangeiro de pai brasileiro ou de mãe brasileira, desde que sejam registrados em repartição brasileira competente ou venham a residir na República Federativa do Brasil e optem, em qualquer tempo, depois de atingida a maioridade, pela nacionalidade brasileira;"'
+    },
+    {
+        n: 65,
+        question: "Um cidadão originário de Angola, país de língua portuguesa, reside no Brasil há um ano de forma ininterrupta e possui idoneidade moral. Ele deseja adquirir a nacionalidade brasileira. De acordo com a Constituição, ele pode requerer a naturalização:",
+        options: [
+            { text: "Extraordinária, que exige 15 anos de residência.", correct: false },
+            { text: "Ordinária, atendendo aos requisitos de residência por um ano ininterrupto e idoneidade moral.", correct: true },
+            { text: "Temporária, válida por 5 anos.", correct: false },
+            { text: "Apenas se tiver filhos brasileiros.", correct: false },
+            { text: "Apenas se tiver diploma de nível superior reconhecido no Brasil.", correct: false },
+            { text: "Não pode, pois o prazo mínimo de residência é de 4 anos.", correct: false }
+        ],
+        justification: "A Constituição prevê requisitos facilitados para a naturalização de pessoas originárias de países de língua portuguesa. Para eles, basta um ano de residência ininterrupta e idoneidade moral para requerer a naturalização ordinária.",
+        legalRef: "Art. 12, II, 'a', da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"São brasileiros: II - naturalizados: a) os que, na forma da lei, adquiram a nacionalidade brasileira, exigidas aos originários de países de língua portuguesa apenas residência por um ano ininterrupto e idoneidade moral;"'
+    },
+    {
+        n: 66,
+        question: "Qual dos cargos abaixo NÃO é privativo de brasileiro nato?",
+        options: [
+            { text: "Presidente da República.", correct: false },
+            { text: "Ministro do Supremo Tribunal Federal.", correct: false },
+            { text: "Senador da República.", correct: true },
+            { text: "Presidente da Câmara dos Deputados.", correct: false },
+            { text: "Oficial das Forças Armadas.", correct: false },
+            { text: "Ministro de Estado da Defesa.", correct: false }
+        ],
+        justification: "O Art. 12, § 3º, da CF, traz o rol taxativo dos cargos privativos de brasileiro nato. O cargo de Senador da República não está nesse rol, podendo ser ocupado por brasileiro naturalizado.",
+        legalRef: "Art. 12, § 3º, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"§ 3º São privativos de brasileiro nato os cargos: I - de Presidente e Vice-Presidente da República; II - de Presidente da Câmara dos Deputados; III - de Presidente do Senado Federal; IV - de Ministro do Supremo Tribunal Federal; V - da carreira diplomática; VI - de oficial das Forças Armadas; VII - de Ministro de Estado da Defesa."'
+    },
+    {
+        n: 67,
+        question: "Um brasileiro naturalizado adquiriu, voluntariamente, a nacionalidade de outro país que não impunha essa condição para sua permanência ou exercício de direitos civis. Ele fez um pedido expresso de perda da nacionalidade brasileira perante a autoridade competente. Contudo, a perda da nacionalidade brasileira o tornaria apátrida. Nesse caso, a perda da nacionalidade:",
+        options: [
+            { text: "Será declarada, pois a renúncia é um ato de vontade soberano.", correct: false },
+            { text: "Não será declarada, pois a Constituição ressalva situações que acarretem apatridia.", correct: true },
+            { text: "Será declarada, mas ele poderá readquiri-la facilmente.", correct: false },
+            { text: "Dependerá de autorização do Presidente da República.", correct: false },
+            { text: "Será declarada, pois a dupla nacionalidade é vedada para naturalizados.", correct: false },
+            { text: "Será suspensa até que ele adquira uma terceira nacionalidade.", correct: false }
+        ],
+        justification: "A Emenda Constitucional nº 131/2023 alterou as regras de perda de nacionalidade, estabelecendo que a renúncia voluntária não levará à perda se o brasileiro não tiver outra nacionalidade, ou seja, se a perda o tornar apátrida.",
+        legalRef: "Art. 12, § 4º, II, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"§ 4º - Será declarada a perda da nacionalidade do brasileiro que: [...] II - fizer pedido expresso de perda da nacionalidade brasileira perante autoridade brasileira competente, ressalvadas situações que acarretem apatridia."'
+    },
+    {
+        n: 68,
+        question: "São símbolos da República Federativa do Brasil, conforme o Art. 13 da Constituição Federal:",
+        options: [
+            { text: "A bandeira, o hino, as armas e o selo nacionais.", correct: true },
+            { text: "A bandeira, o hino e o brasão da República.", correct: false },
+            { text: "Apenas a bandeira e o hino nacional.", correct: false },
+            { text: "A bandeira, o hino e a capital, Brasília.", correct: false },
+            { text: "A bandeira, o hino, as armas, o selo e o Presidente da República.", correct: false },
+            { text: "A bandeira, o hino e a língua portuguesa.", correct: false }
+        ],
+        justification: "O Art. 13, § 1º, lista de forma exaustiva os quatro símbolos oficiais da República Federativa do Brasil.",
+        legalRef: "Art. 13, § 1º, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"§ 1º São símbolos da República Federativa do Brasil a bandeira, o hino, as armas и o selo nacionais."'
+    },
+    {
+        n: 69,
+        question: "A administração pública direta e indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios obedecerá a um conjunto de princípios. Qual alternativa contém apenas princípios expressos no caput do Art. 37 da Constituição?",
+        options: [
+            { text: "Legalidade, Impessoalidade, Moralidade, Publicidade e Eficiência.", correct: true },
+            { text: "Razoabilidade, Proporcionalidade, Legalidade, Moralidade e Publicidade.", correct: false },
+            { text: "Legalidade, Motivação, Eficiência, Impessoalidade e Segurança Jurídica.", correct: false },
+            { text: "Supremacia do Interesse Público, Legalidade, Moralidade, Publicidade e Eficiência.", correct: false },
+            { text: "Legalidade, Impessoalidade, Moralidade, Publicidade e Economicidade.", correct: false },
+            { text: "Autotutela, Legalidade, Impessoalidade, Moralidade e Publicidade.", correct: false }
+        ],
+        justification: "O caput do Art. 37 elenca os cinco princípios expressos da Administração Pública, conhecidos pelo mnemônico LIMPE.",
+        legalRef: "Art. 37, caput, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"A administração pública direta e indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios obedecerá aos princípios de legalidade, impessoalidade, moralidade, publicidade e eficiência..."'
+    },
+    {
+        n: 70,
+        question: "O prazo de validade de um concurso público, conforme a Constituição Federal, será de:",
+        options: [
+            { text: "Exatamente 2 anos, improrrogável.", correct: false },
+            { text: "Até 2 anos, prorrogável uma vez, por igual período.", correct: true },
+            { text: "Até 1 ano, prorrogável por mais 2 anos.", correct: false },
+            { text: "Exatamente 4 anos, incluindo a prorrogação.", correct: false },
+            { text: "Até 4 anos, prorrogável uma vez, por igual período.", correct: false },
+            { text: "O prazo que for estabelecido em lei, sem limite constitucional.", correct: false }
+        ],
+        justification: "A Constituição estabelece um prazo máximo de validade de 2 anos para o concurso, permitindo uma única prorrogação, por período igual ao inicial. Assim, um concurso de 1 ano pode ser prorrogado por mais 1; um de 2, por mais 2.",
+        legalRef: "Art. 37, III, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"o prazo de validade do concurso público será de até dois anos, prorrogável uma vez, por igual período;"'
+    },
+    {
+        n: 71,
+        question: "As funções de confiança, no âmbito da Administração Pública, destinam-se apenas às atribuições de direção, chefia e assessoramento e devem ser exercidas:",
+        options: [
+            { text: "Exclusivamente por servidores ocupantes de cargo efetivo.", correct: true },
+            { text: "Por qualquer pessoa de notório saber jurídico, mesmo sem vínculo com a administração.", correct: false },
+            { text: "Por servidores de carreira ou por pessoas de fora, em igual proporção.", correct: false },
+            { text: "Exclusivamente por servidores que tenham no mínimo 10 anos de serviço público.", correct: false },
+            { text: "Por servidores comissionados, sem necessidade de serem efetivos.", correct: false },
+            { text: "Por servidores indicados pelo chefe do Poder Legislativo.", correct: false }
+        ],
+        justification: "A Constituição diferencia função de confiança de cargo em comissão. A função de confiança é uma atribuição adicional dada exclusivamente a um servidor que já ocupa um cargo efetivo (de carreira).",
+        legalRef: "Art. 37, V, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"as funções de confiança, exercidas exclusivamente por servidores ocupantes de cargo efetivo, e os cargos em comissão, a serem preenchidos por servidores de carreira nos casos, condições e percentuais mínimos previstos em lei, destinam-se apenas às atribuições de direção, chefia e assessoramento;"'
+    },
+    {
+        n: 72,
+        question: "O direito de greve, no serviço público, será exercido:",
+        options: [
+            { text: "Nos mesmos termos e limites do setor privado, sem restrições.", correct: false },
+            { text: "Nos termos e nos limites definidos em lei específica.", correct: true },
+            { text: "Apenas para os servidores do Poder Executivo.", correct: false },
+            { text: "De forma irrestrita, pois é um direito fundamental.", correct: false },
+            { text: "Apenas após autorização do Tribunal de Contas.", correct: false },
+            { text: "É vedado aos servidores públicos civis, assim como aos militares.", correct: false }
+        ],
+        justification: "A Constituição garante o direito de greve ao servidor público, mas determina que ele será exercido nos termos e limites de uma lei específica, que ainda não foi editada. Enquanto isso, o STF determina a aplicação da lei de greve do setor privado, no que couber.",
+        legalRef: "Art. 37, VII, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"o direito de greve será exercido nos termos e nos limites definidos em lei específica;"'
+    },
+    {
+        n: 73,
+        question: "A Constituição Federal estabelece que a lei reservará um percentual dos cargos e empregos públicos para as pessoas com deficiência. A definição desse percentual e dos critérios de admissão compete:",
+        options: [
+            { text: "À própria Constituição Federal.", correct: false },
+            { text: "A um decreto do Presidente da República.", correct: false },
+            { text: "À lei.", correct: true },
+            { text: "Ao edital de cada concurso público.", correct: false },
+            { text: "Ao Conselho Nacional de Justiça.", correct: false },
+            { text: "A uma portaria do Ministério da Gestão.", correct: false }
+        ],
+        justification: "A Constituição estabelece a reserva de vagas como um princípio, mas delega à lei a tarefa de definir os detalhes, como o percentual a ser reservado e os critérios para a admissão.",
+        legalRef: "Art. 37, VIII, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"a lei reservará percentual dos cargos e empregos públicos para as pessoas portadoras de deficiência e definirá os critérios de sua admissão;"'
+    },
+    {
+        n: 74,
+        question: "A remuneração dos servidores públicos e o subsídio de que trata o § 4º do art. 39 somente poderão ser fixados ou alterados por:",
+        options: [
+            { text: "Decreto do Chefe do Executivo.", correct: false },
+            { text: "Portaria do Secretário de Administração.", correct: false },
+            { text: "Lei específica, observada a iniciativa privativa em cada caso.", correct: true },
+            { text: "Lei de diretrizes orçamentárias.", correct: false },
+            { text: "Decisão do Tribunal de Contas.", correct: false },
+            { text: "Lei complementar.", correct: false }
+        ],
+        justification: "O princípio da legalidade estrita em matéria de remuneração de servidores exige que qualquer fixação ou alteração seja feita por meio de lei específica para aquela carreira ou cargo, respeitando-se a iniciativa de lei de cada Poder.",
+        legalRef: "Art. 37, X, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"a remuneração dos servidores públicos e o subsídio de que trata o § 4º do art. 39 somente poderão ser fixados ou alterados por lei específica, observada a iniciativa privativa em cada caso, assegurada revisão geral anual, sempre na mesma data e sem distinção de índices;"'
+    },
+    {
+        n: 75,
+        question: "O teto remuneratório no âmbito do Poder Executivo Municipal corresponde ao subsídio do:",
+        options: [
+            { text: "Governador do Estado.", correct: false },
+            { text: "Prefeito.", correct: true },
+            { text: "Desembargador do Tribunal de Justiça.", correct: false },
+            { text: "Presidente da Câmara de Vereadores.", correct: false },
+            { text: "Ministro do Supremo Tribunal Federal.", correct: false },
+            { text: "Secretário Municipal de Finanças.", correct: false }
+        ],
+        justification: "A Constituição estabelece subtetos remuneratórios para os entes federativos. No caso dos Municípios, o teto para o Poder Executivo é o subsídio do Prefeito.",
+        legalRef: "Art. 37, XI, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"a remuneração e o subsídio dos ocupantes de cargos, funções e empregos públicos [...] não poderão exceder o subsídio mensal, em espécie, dos Ministros do Supremo Tribunal Federal, aplicando-se como limite, nos Municípios, o subsídio do Prefeito..."'
+    },
+    {
+        n: 76,
+        question: "É permitida a acumulação remunerada de cargos públicos na seguinte hipótese:",
+        options: [
+            { text: "Dois cargos de assistente administrativo.", correct: false },
+            { text: "Um cargo de professor com um cargo de juiz.", correct: false },
+            { text: "Dois cargos ou empregos privativos de profissionais de saúde, сom profissões regulamentadas.", correct: true },
+            { text: "Um cargo técnico com um cargo de oficial de justiça.", correct: false },
+            { text: "Dois cargos em comissão.", correct: false },
+            { text: "Um cargo de policial militar com um cargo de professor.", correct: false }
+        ],
+        justification: "O Art. 37, XVI, veda a acumulação remunerada de cargos públicos, mas estabelece exceções. Uma delas é a acumulação de dois cargos ou empregos privativos de profissionais de saúde, desde que suas profissões sejam regulamentadas.",
+        legalRef: "Art. 37, XVI, 'c', da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"é vedada a acumulação remunerada de cargos públicos, exceto, quando houver compatibilidade de horários, observado em qualquer caso o disposto no inciso XI: c) a de dois cargos ou empregos privativos de profissionais de saúde, com profissões regulamentadas;"'
+    },
+    {
+        n: 77,
+        question: "A proibição de acumular cargos, empregos e funções públicas estende-se a:",
+        options: [
+            { text: "Apenas à administração direta.", correct: false },
+            { text: "À administração direta, autarquias e fundações públicas.", correct: false },
+            { text: "Apenas à União e aos Estados.", correct: false },
+            { text: "À administração direta e indireta, incluindo autarquias, fundações, empresas públicas e sociedades de economia mista.", correct: true },
+            { text: "Apenas aos cargos de provimento efetivo.", correct: false },
+            { text: "Apenas aos Poderes Executivo e Judiciário.", correct: false }
+        ],
+        justification: "A vedação à acumulação é ampla, abrangendo não apenas a administração direta, mas também todas as entidades da administração indireta, incluindo as empresas estatais, para evitar a acumulação indevida de remunerações pagas com recursos públicos.",
+        legalRef: "Art. 37, XVII, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"a proibição de acumular estende-se a empregos e funções e abrange autarquias, fundações, empresas públicas, sociedades de economia mista, suas subsidiárias, e sociedades controladas, direta ou indiretamente, pelo poder público;"'
+    },
+    {
+        n: 78,
+        question: "A criação de uma autarquia federal depende de:",
+        options: [
+            { text: "Decreto do Presidente da República.", correct: false },
+            { text: "Lei complementar.", correct: false },
+            { text: "Lei específica.", correct: true },
+            { text: "Portaria ministerial.", correct: false },
+            { text: "Autorização do Tribunal de Contas da União.", correct: false },
+            { text: "Medida provisória.", correct: false }
+        ],
+        justification: "O princípio da reserva legal determina que a criação de entidades da administração indireta, como as autarquias, só pode ser feita por meio de lei específica, aprovada pelo Poder Legislativo.",
+        legalRef: "Art. 37, XIX, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"somente por lei específica poderá ser criada autarquia e autorizada a instituição de empresa pública, de sociedade de economia mista e de fundação, cabendo à lei complementar, neste último caso, definir as áreas de sua atuação;"'
+    },
+    {
+        n: 79,
+        question: "A publicidade de atos, programas, obras e serviços dos órgãos públicos, conforme o princípio da impessoalidade, não pode constar:",
+        options: [
+            { text: "O nome do partido político do governante.", correct: false },
+            { text: "Nomes, símbolos ou imagens que caracterizem promoção pessoal de autoridades ou servidores públicos.", correct: true },
+            { text: "O valor gasto com a obra ou serviço.", correct: false },
+            { text: "O cronograma de execução.", correct: false },
+            { text: "O logotipo do governo.", correct: false },
+            { text: "Informações de interesse público.", correct: false }
+        ],
+        justification: "A publicidade dos atos governamentais deve ter caráter educativo, informativo ou de orientação social. A vedação visa impedir que a publicidade oficial seja usada para promover a imagem de agentes públicos, desrespeitando o princípio da impessoalidade.",
+        legalRef: "Art. 37, § 1º, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"A publicidade dos atos, programas, obras, serviços e campanhas dos órgãos públicos deverá ter caráter educativo, informativo ou de orientação social, dela не podendo constar nomes, símbolos ou imagens que caracterizem promoção pessoal de autoridades ou servidores públicos."'
+    },
+    {
+        n: 80,
+        question: "Os atos de improbidade administrativa, que atentam contra os princípios da administração pública, importarão, entre outras sanções:",
+        options: [
+            { text: "A cassação dos direitos políticos.", correct: false },
+            { text: "A suspensão dos direitos políticos, a perda da função pública e a indisponibilidade dos bens.", correct: true },
+            { text: "Apenas a perda da função pública.", correct: false },
+            { text: "A prisão em regime fechado.", correct: false },
+            { text: "A suspensão dos direitos políticos e a aplicação de penas cruéis.", correct: false },
+            { text: "Apenas a obrigação de ressarcir o erário, sem perda de direitos políticos.", correct: false }
+        ],
+        justification: "O § 4º do Art. 37 lista as sanções aplicáveis aos atos de improbidade, que incluem a suspensão dos direitos políticos (não a cassação), a perda da função, a indisponibilidade dos bens e o ressarcimento ao erário, sem prejuízo da ação penal cabível.",
+        legalRef: "Art. 37, § 4º, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"Os atos de improbidade administrativa importarão a suspensão dos direitos políticos, a perda da função pública, a indisponibilidade dos bens e o ressarcimento ao erário, na forma e gradação previstas em lei, sem prejuízo da ação penal cabível."'
+    },
+    {
+        n: 81,
+        question: "Uma concessionária de serviço público de transporte, que é uma pessoa jurídica de direito privado, causou um acidente que vitimou um passageiro. A responsabilidade civil da concessionária perante o terceiro (passageiro) é:",
+        options: [
+            { text: "Subjetiva, dependendo da comprovação de culpa do motorista.", correct: false },
+            { text: "Objetiva, com base na teoria do risco administrativo.", correct: true },
+            { text: "Inexistente, pois a responsabilidade é do Estado.", correct: false },
+            { text: "Subsidiária, apenas se o motorista não puder pagar a indenização.", correct: false },
+            { text: "Subjetiva, mas com culpa presumida.", correct: false },
+            { text: "Objetiva, mas apenas se o serviço for prestado diretamente pelo Estado.", correct: false }
+        ],
+        justification: "A responsabilidade civil do Estado e das pessoas jurídicas de direito privado prestadoras de serviços públicos (como as concessionárias) é objetiva. Isso significa que, para gerar o dever de indenizar, basta a comprovação do dano, da conduta e do nexo causal, não sendo necessária a demonstração de dolo ou culpa.",
+        legalRef: "Art. 37, § 6º, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"As pessoas jurídicas de direito público e as de direito privado prestadoras de serviços públicos responderão pelos danos que seus agentes, nessa qualidade, causarem a terceiros, assegurado o direito de regresso contra o responsável nos casos de dolo ou culpa."'
+    },
+    {
+        n: 82,
+        question: "A União, os Estados e o Distrito Federal manterão escolas de governo para a formação e o aperfeiçoamento dos servidores públicos. A participação nos cursos constitui um dos requisitos para:",
+        options: [
+            { text: "A aquisição da estabilidade.", correct: false },
+            { text: "A promoção na carreira.", correct: true },
+            { text: "O recebimento de gratificações.", correct: false },
+            { text: "A nomeação para cargos em comissão.", correct: false },
+            { text: "A aposentadoria voluntária.", correct: false },
+            { text: "A licença para capacitação.", correct: false }
+        ],
+        justification: "A Constituição incentiva a qualificação contínua dos servidores, estabelecendo que a participação em cursos de aperfeiçoamento das escolas de governo é um dos requisitos para a promoção na carreira, valorizando o mérito e a capacitação.",
+        legalRef: "Art. 39, § 2º, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"A União, os Estados e o Distrito Federal manterão escolas de governo para a formação e o aperfeiçoamento dos servidores públicos, constituindo-se a participação nos cursos um dos requisitos para a promoção na carreira, facultada, para isso, a celebração de convênios ou contratos entre os entes federados."'
+    },
+    {
+        n: 83,
+        question: "Um servidor público ocupante exclusivamente de cargo em comissão, declarado em lei de livre nomeação e exoneração, está vinculado a qual regime de previdência?",
+        options: [
+            { text: "Regime Próprio de Previdência Social (RPPS) do ente federativo.", correct: false },
+            { text: "Regime Geral de Previdência Social (RGPS).", correct: true },
+            { text: "Um regime especial, criado por lei específica.", correct: false },
+            { text: "Nenhum regime, pois não tem direito à aposentadoria.", correct: false },
+            { text: "Regime de Previdência Complementar, obrigatoriamente.", correct: false },
+            { text: "O mesmo regime dos militares.", correct: false }
+        ],
+        justification: "Os Regimes Próprios de Previdência Social (RPPS) são destinados apenas aos servidores titulares de cargos efetivos. Os ocupantes de cargo exclusivamente em comissão, por não terem vínculo efetivo, são segurados obrigatórios do Regime Geral de Previdência Social (RGPS), administrado pelo INSS.",
+        legalRef: "Art. 40, § 13, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"Ao servidor ocupante, exclusivamente, de cargo em comissão declarado em lei de livre nomeação e exoneração bem como de outro cargo temporário ou de emprego público, aplica-se o Regime Geral de Previdência Social."'
+    },
+    {
+        n: 84,
+        question: "Conforme a Constituição Federal, os servidores nomeados para cargo de provimento efetivo em virtude de concurso público são estáveis após:",
+        options: [
+            { text: "2 anos de efetivo exercício.", correct: false },
+            { text: "3 anos de efetivo exercício.", correct: true },
+            { text: "5 anos de efetivo exercício.", correct: false },
+            { text: "A aprovação no estágio probatório, que pode durar até 2 anos.", correct: false },
+            { text: "A primeira avaliação de desempenho.", correct: false },
+            { text: "10 anos de serviço público.", correct: false }
+        ],
+        justification: "A Emenda Constitucional nº 19/1998 alterou o prazo para aquisição da estabilidade no serviço público de 2 para 3 anos de efetivo exercício.",
+        legalRef: "Art. 41, caput, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"São estáveis após três anos de efetivo exercício os servidores nomeados para cargo de provimento efetivo em virtude de concurso público."'
+    },
+    {
+        n: 85,
+        question: "Um servidor público estável poderá perder o cargo em virtude de:",
+        options: [
+            { text: "Decisão administrativa sem direito a defesa.", correct: false },
+            { text: "Sentença judicial transitada em julgado.", correct: true },
+            { text: "Vontade do superior hierárquico.", correct: false },
+            { text: "Reprovação em avaliação de desempenho, sem necessidade de processo complementar.", correct: false },
+            { text: "Extinção do cargo, sendo imediatamente exonerado sem direito a disponibilidade.", correct: false },
+            { text: "Processo administrativo disciplinar, mesmo que não lhe seja assegurada ampla defesa.", correct: false }
+        ],
+        justification: "O Art. 41, § 1º, lista as hipóteses de perda do cargo pelo servidor estável. Uma delas é a condenação por sentença judicial transitada em julgado, ou seja, da qual não caiba mais recurso.",
+        legalRef: "Art. 41, § 1º, I, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"O servidor público estável só perderá o cargo: I – em virtude de sentença judicial transitada em julgado;"'
+    },
+    {
+        n: 86,
+        question: "Invalidada por sentença judicial a demissão de um servidor estável, ele será reintegrado. O eventual ocupante da vaga, se também for estável, será:",
+        options: [
+            { text: "Exonerado.", correct: false },
+            { text: "Demitido.", correct: false },
+            { text: "Reconduzido ao cargo de origem, aproveitado em outro cargo ou posto em disponibilidade.", correct: true },
+            { text: "Transferido para outro órgão, com direito a indenização.", correct: false },
+            { text: "Aposentado compulsoriamente.", correct: false },
+            { text: "Mantido no mesmo cargo, que passará a ter dois ocupantes.", correct: false }
+        ],
+        justification: "Quando o servidor reintegrado retorna, o servidor que ocupava a vaga (se estável) não é simplesmente exonerado. Ele tem direito a ser reconduzido ao seu cargo anterior. Se este estiver ocupado, ele será aproveitado em outro cargo ou, em último caso, colocado em disponibilidade com remuneração proporcional.",
+        legalRef: "Art. 41, § 2º, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"Invalidada por sentença judicial a demissão do servidor estável, será ele reintegrado, e o eventual ocupante da vaga, se estável, reconduzido ao cargo de origem, sem direito a indenização, aproveitado em outro cargo ou posto em disponibilidade com remuneração proporcional ao tempo de serviço."'
+    },
+    {
+        n: 87,
+        question: "Como condição para a aquisição da estabilidade, além do tempo de serviço, é obrigatória a:",
+        options: [
+            { text: "Realização de um curso de formação.", correct: false },
+            { text: "Avaliação especial de desempenho por comissão instituída para essa finalidade.", correct: true },
+            { text: "Aprovação em um novo concurso interno.", correct: false },
+            { text: "Ausência de qualquer falta administrativa, mesmo que leve.", correct: false },
+            { text: "Filiação ao sindicato da categoria.", correct: false },
+            { text: "Declaração de bens anual.", correct: false }
+        ],
+        justification: "A estabilidade não é automática após 3 anos. A Constituição exige, como condição, a aprovação em uma avaliação especial de desempenho, que é realizada durante o estágio probatório por uma comissão específica.",
+        legalRef: "Art. 41, § 4º, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"Como condição para a aquisição da estabilidade, é obrigatória a avaliação especial de desempenho por comissão instituída para essa finalidade."'
+    },
+    {
+        n: 88,
+        question: "Qual dos órgãos abaixo NÃO integra o Poder Judiciário, conforme o rol do Art. 92 da Constituição Federal?",
+        options: [
+            { text: "O Supremo Tribunal Federal.", correct: false },
+            { text: "O Conselho Nacional de Justiça.", correct: false },
+            { text: "Os Tribunais e Juízes do Trabalho.", correct: false },
+            { text: "O Ministério Público.", correct: true },
+            { text: "Os Tribunais e Juízes Eleitorais.", correct: false },
+            { text: "O Superior Tribunal de Justiça.", correct: false }
+        ],
+        justification: "Apesar de sua grande importância para o sistema de justiça, o Ministério Público é uma função essencial à justiça, mas não integra o Poder Judiciário. Possui autonomia e estrutura próprias.",
+        legalRef: "Art. 92 da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"São órgãos do Poder Judiciário: I - o Supremo Tribunal Federal; I-A - o Conselho Nacional de Justiça; II - o Superior Tribunal de Justiça; [...]"'
+    },
+    {
+        n: 89,
+        question: "A Constituição Federal, ao tratar do direito de propriedade, estabelece que ela atenderá à sua função social. Este princípio significa que:",
+        options: [
+            { text: "O proprietário pode usar seu bem de forma absolutamente livre, sem qualquer restrição.", correct: false },
+            { text: "A propriedade é um direito que deve ser exercido em consonância com finalidades sociais e econômicas, respeitando o meio ambiente.", correct: true },
+            { text: "Toda propriedade privada pode ser usada pelo Estado a qualquer momento.", correct: false },
+            { text: "A função social se aplica apenas à propriedade rural.", correct: false },
+            { text: "O не cumprimento da função social acarreta a perda automática da propriedade, sem indenização.", correct: false },
+            { text: "A propriedade privada é relativa, mas a propriedade pública é absoluta.", correct: false }
+        ],
+        justification: "A função social da propriedade (urbana e rural) mitiga o caráter absoluto do direito de propriedade, exigindo que seu uso seja compatível com o bem-estar coletivo, as leis de zoneamento, a proteção ambiental, entre outros fatores sociais.",
+        legalRef: "Art. 5º, XXIII, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"a propriedade atenderá a sua função social;"'
+    },
+    {
+        n: 90,
+        question: "A lei não excluirá da apreciação do Poder Judiciário lesão ou ameaça a direito. Este princípio é conhecido como:",
+        options: [
+            { text: "Princípio da legalidade.", correct: false },
+            { text: "Princípio do devido processo legal.", correct: false },
+            { text: "Princípio da inafastabilidade da jurisdição.", correct: true },
+            { text: "Princípio do juiz natural.", correct: false },
+            { text: "Princípio da segurança jurídica.", correct: false },
+            { text: "Princípio da isonomia.", correct: false }
+        ],
+        justification: "Também chamado de princípio do acesso à justiça, garante que nenhuma lesão ou ameaça a direito possa ser subtraída da análise do Poder Judiciário, impedindo que a lei crie barreiras intransponíveis ao acesso aos tribunais.",
+        legalRef: "Art. 5º, XXXV, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"a lei não excluirá da apreciação do Poder Judiciário lesão ou ameaça a direito;"'
+    },
+    {
+        n: 91,
+        question: "O Tribunal do Júri tem competência para o julgamento de quais crimes?",
+        options: [
+            { text: "Todos os crimes contra a vida, dolosos ou culposos.", correct: false },
+            { text: "Os crimes dolosos contra a vida.", correct: true },
+            { text: "Os crimes hediondos e equiparados.", correct: false },
+            { text: "Todos os crimes com pena superior a 4 anos.", correct: false },
+            { text: "Os crimes contra a administração pública.", correct: false },
+            { text: "Os crimes de grande repercussão social, a critério do juiz.", correct: false }
+        ],
+        justification: "A Constituição estabelece uma competência mínima e específica para o Tribunal do Júri: o julgamento dos crimes dolosos (intencionais) contra a vida, como homicídio, aborto, infanticídio e instigação ao suicídio.",
+        legalRef: "Art. 5º, XXXVIII, 'd', da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"é reconhecida a instituição do júri, com a organização que lhe der a lei, assegurados: [...] d) a competência para o julgamento dos crimes dolosos contra a vida;"'
+    },
+    {
+        n: 92,
+        question: "Ninguém será considerado culpado até o trânsito em julgado de sentença penal condenatória. Este é o princípio da:",
+        options: [
+            { text: "Ampla defesa.", correct: false },
+            { text: "Legalidade.", correct: false },
+            { text: "Presunção de inocência.", correct: true },
+            { text: "Intranscendência da pena.", correct: false },
+            { text: "Individualização da pena.", correct: false },
+            { text: "Humanidade das penas.", correct: false }
+        ],
+        justification: "Este princípio, também conhecido como presunção de não culpabilidade, é uma garantia fundamental que estabelece o estado de inocência como regra, só podendo ser afastado por uma condenação definitiva e irrecorrível.",
+        legalRef: "Art. 5º, LVII, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"ninguém será considerado culpado até o trânsito em julgado de sentença penal condenatória;"'
+    },
+    {
+        n: 93,
+        question: "Um indivíduo civilmente identificado, portando seu documento de identidade oficial e sem qualquer dúvida sobre sua autenticidade, é abordado pela polícia e obrigado a se submeter à identificação criminal (coleta de digitais). A regra geral, segundo a Constituição, é que:",
+        options: [
+            { text: "A identificação criminal é sempre obrigatória.", correct: false },
+            { text: "O civilmente identificado não será submetido a identificação criminal, salvo nas hipóteses previstas em lei.", correct: true },
+            { text: "A identificação criminal só é permitida com autorização judicial.", correct: false },
+            { text: "O civilmente identificado só pode ser submetido à identificação criminal se for estrangeiro.", correct: false },
+            { text: "A identificação criminal é vedada em qualquer hipótese para quem já é civilmente identificado.", correct: false },
+            { text: "A recusa à identificação criminal é crime inafiançável.", correct: false }
+        ],
+        justification: "A regra constitucional é que a pessoa já identificada civilmente não precisa se submeter à identificação criminal. No entanto, a própria Constituição permite que a lei estabeleça exceções, como em casos de dúvida sobre a identidade ou quando o documento apresentar rasuras.",
+        legalRef: "Art. 5º, LVIII, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"o civilmente identificado не será submetido a identificação criminal, salvo nas hipóteses previstas em lei."'
+    },
+    {
+        n: 94,
+        question: "A publicidade dos atos processuais é a regra. No entanto, a lei poderá restringi-la em duas hipóteses. Quais são elas?",
+        options: [
+            { text: "Quando a defesa da intimidade ou o interesse social o exigirem.", correct: true },
+            { text: "Quando o processo envolver segredo de justiça ou interesse da União.", correct: false },
+            { text: "Quando o réu for menor de 21 anos ou maior de 70 anos.", correct: false },
+            { text: "Apenas quando a defesa da intimidade do réu o exigir.", correct: false },
+            { text: "Apenas quando o interesse social o exigir, em casos de segurança nacional.", correct: false },
+            { text: "A publicidade dos atos processuais é absoluta e não pode ser restringida.", correct: false }
+        ],
+        justification: "O princípio da publicidade não é absoluto. A Constituição permite que a lei restrinja a publicidade dos atos processuais (decretando o chamado segredo de justiça) para proteger a intimidade das partes ou quando o interesse social assim o demandar.",
+        legalRef: "Art. 5º, LX, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"a lei só poderá restringir a publicidade dos atos processuais quando a defesa da intimidade ou o interesse social o exigirem;"'
+    },
+    {
+        n: 95,
+        question: "A ação penal nos crimes de ação pública é de titularidade do Ministério Público. Se o MP não intentar a ação no prazo legal, a Constituição admite que:",
+        options: [
+            { text: "O juiz inicie a ação de ofício.", correct: false },
+            { text: "A vítima ou seu representante legal intente a ação privada subsidiária da pública.", correct: true },
+            { text: "A Defensoria Pública assuma a titularidade da ação.", correct: false },
+            { text: "O crime prescreva automaticamente.", correct: false },
+            { text: "A autoridade policial ofereça a denúncia.", correct: false },
+            { text: "A ação não possa mais ser proposta.", correct: false }
+        ],
+        justification: "Para evitar que a inércia do Ministério Público leve à impunidade, a Constituição permite que o ofendido (ou seu representante) assuma a titularidade da ação, propondo uma queixa-crime. Essa ação é chamada de privada subsidiária da pública.",
+        legalRef: "Art. 5º, LIX, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"será admitida ação privada nos crimes de ação pública, se esta não for intentada no prazo legal;"'
+    },
+    {
+        n: 96,
+        question: "O Brasil se submete à jurisdição de um tribunal internacional específico, a cuja criação tenha manifestado adesão. Que tribunal é este?",
+        options: [
+            { text: "A Corte Internacional de Justiça de Haia.", correct: false },
+            { text: "O Tribunal Penal Internacional.", correct: true },
+            { text: "A Corte Interamericana de Direitos Humanos.", correct: false },
+            { text: "O Tribunal Europeu de Direitos Humanos.", correct: false },
+            { text: "O Tribunal do Mercosul.", correct: false },
+            { text: "A Constituição não prevê a submissão a nenhum tribunal internacional.", correct: false }
+        ],
+        justification: "Incluído pela Emenda Constitucional nº 45/2004, este dispositivo prevê a submissão do Brasil à jurisdição do Tribunal Penal Internacional (TPI), responsável por julgar indivíduos por crimes de guerra, genocídio e crimes contra a humanidade.",
+        legalRef: "Art. 5º, § 4º, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"O Brasil se submete à jurisdição de Tribunal Penal Internacional a cuja criação tenha manifestado adesão."'
+    },
+    {
+        n: 97,
+        question: "Um servidor público estável foi demitido após processo administrativo disciplinar. Anos depois, uma sentença judicial anula a demissão. O servidor é reintegrado. Durante o período em que esteve afastado, ele tem direito a:",
+        options: [
+            { text: "Apenas à contagem do tempo de serviço para aposentadoria.", correct: false },
+            { text: "Ressarcimento de todas as vantagens que teria recebido se estivesse em exercício.", correct: true },
+            { text: "Uma indenização por danos morais, mas não aos vencimentos do período.", correct: false },
+            { text: "Apenas à metade dos vencimentos que deixou de receber.", correct: false },
+            { text: "Nenhum direito, pois a demissão foi fruto de um processo administrativo.", correct: false },
+            { text: "A opção de ser aproveitado em outro cargo, em vez de ser reintegrado.", correct: false }
+        ],
+        justification: "A reintegração é o retorno do servidor ao cargo com o restabelecimento de todos os direitos e vantagens que ele perdeu com a demissão ilegal. Isso inclui o pagamento retroativo das remunerações do período de afastamento, como se ele nunca tivesse deixado o serviço.",
+        legalRef: "Art. 41, § 2º, da Constituição Federal (interpretação consolidada)",
+        pageRef: "Página não informada no gabarito",
+        article: '"Invalidada por sentença judicial a demissão do servidor estável, será ele reintegrado, e o eventual ocupante da vaga, se estável, reconduzido ao cargo de origem, sem direito a indenização, aproveitado em outro cargo ou posto em disponibilidade com remuneração proporcional ao tempo de serviço."'
+    },
+    {
+        n: 98,
+        question: "Extinto um cargo público ou declarada sua desnecessidade, o servidor estável que o ocupava:",
+        options: [
+            { text: "Será exonerado.", correct: false },
+            { text: "Será aposentado compulsoriamente.", correct: false },
+            { text: "Ficará em disponibilidade, com remuneração proporcional ao tempo de serviço, até seu adequado aproveitamento em outro cargo.", correct: true },
+            { text: "Será transferido para a iniciativa privada, com as mesmas garantias.", correct: false },
+            { text: "Ficará em disponibilidade, com remuneração integral, por no máximo 2 anos.", correct: false },
+            { text: "Deverá prestar um novo concurso público para ser aproveitado.", correct: false }
+        ],
+        justification: "A estabilidade protege o servidor da exoneração arbitrária. Se seu cargo for extinto, ele não é demitido, mas colocado em disponibilidade. Ele continua recebendo remuneração (proporcional) e aguarda ser aproveitado em outro cargo compatível.",
+        legalRef: "Art. 41, § 3º, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"Extinto o cargo ou declarada a sua desnecessidade, o servidor estável ficará em disponibilidade, com remuneração proporcional ao tempo de serviço, até seu adequado aproveitamento em outro cargo."'
+    },
+    {
+        n: 99,
+        question: "Um servidor que tenha completado as exigências para a aposentadoria voluntária e que opte por permanecer em atividade poderá fazer jus a um benefício. Que benefício é este?",
+        options: [
+            { text: "Um adicional de 25% em sua remuneração.", correct: false },
+            { text: "A promoção automática para o último nível da carreira.", correct: false },
+            { text: "Um abono de permanência.", correct: true },
+            { text: "A isenção do imposto de renda.", correct: false },
+            { text: "A contagem do tempo em dobro para futura aposentadoria.", correct: false },
+            { text: "Férias de 60 dias por ano.", correct: false }
+        ],
+        justification: "O abono de permanência é um incentivo financeiro, equivalente ao valor da contribuição previdenciária do servidor, para que ele continue trabalhando mesmo após ter preenchido os requisitos para se aposentar voluntariamente.",
+        legalRef: "Art. 40, § 19, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"Observados critérios a serem estabelecidos em lei do respectivo ente federativo, o servidor titular de cargo efetivo que tenha completado as exigências para a aposentadoria voluntária e que opte por permanecer em atividade poderá fazer jus a um abono de permanência equivalente, no máximo, ao valor da sua contribuição previdenciária, até completar a idade para aposentadoria compulsória."'
+    },
+    {
+        n: 100,
+        question: "Um cidadão, ao ser preso, tem o direito de permanecer calado. Este direito é uma manifestação de qual princípio mais amplo?",
+        options: [
+            { text: "Princípio do contraditório.", correct: false },
+            { text: "Princípio de не autoincriminação (nemo tenetur se detegere).", correct: true },
+            { text: "Princípio da publicidade.", correct: false },
+            { text: "Princípio do juiz natural.", correct: false },
+            { text: "Princípio da legalidade.", correct: false },
+            { text: "Princípio da isonomia.", correct: false }
+        ],
+        justification: "O direito ao silêncio, previsto no Art. 5º, LXIII, é a manifestação mais conhecida do princípio de que ninguém é obrigado a produzir prova contra si mesmo (nemo tenetur se detegere). Garante que o silêncio do acusado não pode ser interpretado em seu prejuízo.",
+        legalRef: "Art. 5º, LXIII, da Constituição Federal",
+        pageRef: "Página não informada no gabarito",
+        article: '"o preso será informado de seus direitos, entre os quais o de permanecer calado, sendo-lhe assegurada a assistência da família e de advogado;"'
+    }
+];
+
+    const questionNumberEl = document.getElementById('question-number');
+    const questionTextEl = document.getElementById('question-text');
+    const optionsContainerEl = document.getElementById('options-container');
+    const feedbackAreaEl = document.getElementById('feedback-area');
+    const feedbackTitleEl = document.getElementById('feedback-title');
+    const feedbackJustificationEl = document.getElementById('feedback-justification');
+    const feedbackLegalRefEl = document.getElementById('feedback-legal-ref');
+    const feedbackPageRefEl = document.getElementById('feedback-page-ref');
+    const feedbackArticleEl = document.getElementById('feedback-article');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const progressBar = document.getElementById('progress-bar');
+    
+    let currentQuestionIndex = 0;
+    let userAnswers = new Array(quizData.length).fill(null);
+
+    function loadQuestion(index) {
+        // Reset state
+        optionsContainerEl.innerHTML = '';
+        feedbackAreaEl.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+
+        const questionData = quizData[index];
+        questionNumberEl.textContent = questionData.n;
+        questionTextEl.textContent = questionData.question;
+        
+        // Update progress bar
+        const progressPercentage = ((index + 1) / quizData.length) * 100;
+        progressBar.style.width = `${progressPercentage}%`;
+
+        // Create option buttons
+        const optionLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
+        questionData.options.forEach((option, i) => {
+            const button = document.createElement('button');
+            button.className = 'quiz-option w-full text-left p-4 border-2 border-slate-300 rounded-lg hover:bg-sky-50 hover:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400';
+            button.innerHTML = `<span class="font-bold mr-2">${optionLetters[i]})</span> ${option.text}`;
+            button.onclick = () => selectAnswer(button, option, questionData);
+            optionsContainerEl.appendChild(button);
+        });
+
+        updateNavButtons();
+        
+        // If an answer was already given for this question, show it
+        if (userAnswers[index] !== null) {
+            showFeedback(userAnswers[index].isCorrect, questionData);
+            const buttons = optionsContainerEl.querySelectorAll('button');
+            const selectedButton = buttons[userAnswers[index].selectedIndex];
+            markAnswer(selectedButton, userAnswers[index].isCorrect);
+            disableOptions();
+        }
+    }
+
+    function selectAnswer(button, selectedOption, questionData) {
+        userAnswers[currentQuestionIndex] = {
+            isCorrect: selectedOption.correct,
+            selectedIndex: Array.from(optionsContainerEl.children).indexOf(button)
+        };
+        
+        markAnswer(button, selectedOption.correct);
+        showFeedback(selectedOption.correct, questionData);
+        disableOptions();
+    }
+    
+    function markAnswer(button, isCorrect) {
+        button.classList.add(isCorrect ? 'correct' : 'incorrect');
+        if (!isCorrect) {
+             const correctOptionIndex = quizData[currentQuestionIndex].options.findIndex(opt => opt.correct);
+             const correctButton = optionsContainerEl.children[correctOptionIndex];
+             correctButton.classList.add('correct');
+        }
+    }
+
+    function showFeedback(isCorrect, questionData) {
+        feedbackTitleEl.textContent = isCorrect ? 'Resposta Correta!' : 'Resposta Incorreta!';
+        feedbackTitleEl.className = `text-2xl font-bold mb-3 ${isCorrect ? 'text-green-600' : 'text-red-600'}`;
+        feedbackJustificationEl.textContent = questionData.justification;
+        feedbackLegalRefEl.textContent = questionData.legalRef;
+        feedbackPageRefEl.textContent = questionData.pageRef;
+        feedbackArticleEl.textContent = questionData.article;
+        
+        feedbackAreaEl.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+    }
+
+    function disableOptions() {
+        const buttons = optionsContainerEl.querySelectorAll('button');
+        buttons.forEach(btn => btn.disabled = true);
+    }
+    
+    function updateNavButtons() {
+        prevBtn.disabled = currentQuestionIndex === 0;
+        nextBtn.disabled = currentQuestionIndex === quizData.length - 1;
+
+        if (userAnswers[currentQuestionIndex] !== null || currentQuestionIndex === quizData.length -1) {
+             nextBtn.classList.remove('hidden');
+        } else {
+             nextBtn.classList.add('hidden');
+        }
+        
+        if (currentQuestionIndex === quizData.length - 1 && userAnswers[currentQuestionIndex] !== null) {
+            nextBtn.textContent = 'Finalizar Quiz';
+            nextBtn.onclick = showFinalScore;
+            nextBtn.disabled = false;
+        } else {
+             nextBtn.textContent = 'Próxima';
+             nextBtn.onclick = () => {
+                if (currentQuestionIndex < quizData.length - 1) {
+                    currentQuestionIndex++;
+                    loadQuestion(currentQuestionIndex);
+                }
+             };
+        }
+    }
+    
+    function showFinalScore() {
+        const correctAnswers = userAnswers.filter(answer => answer && answer.isCorrect).length;
+        const totalQuestions = quizData.length;
+        const scorePercentage = (correctAnswers / totalQuestions * 100).toFixed(1);
+
+        const quizContainer = document.getElementById('quiz-container');
+        quizContainer.innerHTML = `
+            <div class="text-center">
+                <h1 class="text-4xl font-bold text-slate-700 mb-4">Quiz Finalizado!</h1>
+                <p class="text-xl text-slate-600 mb-6">Seu resultado:</p>
+                <div class="bg-sky-100 border-2 border-sky-400 rounded-xl p-8 inline-block">
+                    <p class="text-5xl font-bold text-sky-700">${correctAnswers} / ${totalQuestions}</p>
+                    <p class="text-2xl font-semibold text-sky-600 mt-2">(${scorePercentage}%)</p>
+                </div>
+                <button onclick="window.location.reload()" class="mt-8 bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-8 rounded-lg transition text-lg">
+                    Tentar Novamente
+                </button>
+            </div>
+        `;
+    }
+
+    prevBtn.addEventListener('click', () => {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            loadQuestion(currentQuestionIndex);
+        }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (currentQuestionIndex < quizData.length - 1) {
+            currentQuestionIndex++;
+            loadQuestion(currentQuestionIndex);
+        }
+    });
+
+    // Iniciar o quiz
+    loadQuestion(currentQuestionIndex);
+</script>
+
+</body>
+</html>
